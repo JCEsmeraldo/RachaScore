@@ -13,6 +13,20 @@ export const APP_VERSION = __APP_VERSION__
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.7.0',
+    date: '2026-12-04',
+    items: [
+      {
+        kind: 'new',
+        text: 'Desempate da classificação do campeonato de vôlei agora segue a regra do vôlei de praia: com 2 times empatados em pontos, vale o quociente de pontos (feitos ÷ sofridos) e depois o confronto direto; com 3 ou mais, valem os jogos entre os empatados.',
+      },
+      {
+        kind: 'improved',
+        text: 'No campeonato de futebol, times empatados em pontos e saldo agora são desempatados pelo confronto direto.',
+      },
+    ],
+  },
+  {
     version: '1.6.1',
     date: '2026-11-13',
     items: [

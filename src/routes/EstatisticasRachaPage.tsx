@@ -13,6 +13,7 @@ import {
   type EscalacaoParaJogos,
   type PresencaParaJogos,
 } from '../lib/estatisticas'
+import { ordenarClassificacao, ordenarClassificacaoVolei, partidasVoleiComPontos } from '../lib/classificacao'
 import { TabelaMotivos } from '../components/TabelaMotivos'
 import { ResumoJogador } from '../components/ResumoJogador'
 import { gerarImagemClassificacao, gerarImagemCombinada, compartilharImagem } from '../lib/exportarImagem'
@@ -69,7 +70,7 @@ export function EstatisticasRachaPage() {
       const [{ data: partidasData }, { data: classificacaoData, error: erroClass }] = await Promise.all([
         supabase
           .from('partidas')
-          .select('id, racha_id, time_a_id, time_b_id, vencedor_id, status, created_at')
+          .select('id, racha_id, time_a_id, time_b_id, vencedor_id, status, placar_a, placar_b, created_at')
           .eq('racha_id', rachaId)
           .order('created_at', { ascending: true }),
         rachaData.modo === 'torneio'
@@ -77,16 +78,26 @@ export function EstatisticasRachaPage() {
               .from('classificacao_racha')
               .select('*')
               .eq('racha_id', rachaId)
-              .order('pontos', { ascending: false })
-              .order('saldo', { ascending: false })
           : Promise.resolve({ data: [], error: null }),
       ])
 
       if (erroClass) setErro(erroClass.message)
-      setClassificacao((classificacaoData as ClassificacaoTime[]) ?? [])
-
       const partidas = partidasData ?? []
       const partidaIds = partidas.map((p) => p.id)
+      const linhasClassificacao = (classificacaoData as ClassificacaoTime[]) ?? []
+      if (rachaData.modalidade === 'volei') {
+        // desempate FIVB usa pontos corridos, que ficam nos sets (placar da partida é de sets)
+        const { data: setsData } =
+          rachaData.modo === 'torneio' && partidaIds.length > 0
+            ? await supabase.from('sets').select('partida_id, placar_a, placar_b').in('partida_id', partidaIds)
+            : { data: [] }
+        setClassificacao(
+          ordenarClassificacaoVolei(linhasClassificacao, partidasVoleiComPontos(partidas, setsData ?? [])),
+        )
+      } else {
+        // futebol: pontos > saldo > confronto direto (lib/classificacao.ts)
+        setClassificacao(ordenarClassificacao(linhasClassificacao, partidas))
+      }
       setPartidaIdsOrdenadas(partidaIds)
       setPartidasComData(partidas)
 

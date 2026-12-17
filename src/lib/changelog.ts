@@ -13,6 +13,24 @@ export const APP_VERSION = __APP_VERSION__
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.8.0',
+    date: '2026-12-17',
+    items: [
+      {
+        kind: 'new',
+        text: 'Campeonato de dupla: ao sortear os times, cada dupla já leva o nome dos jogadores (ex.: "Ana S. e Bia C.") em vez de "Time 1", "Time 2".',
+      },
+      {
+        kind: 'new',
+        text: 'Lista de rachas: os mais recentes aparecem primeiro, dá pra filtrar por Torneio ou Rápido e a lista é dividida em páginas de 10.',
+      },
+      {
+        kind: 'improved',
+        text: 'Desempate do campeonato de vôlei: quando times empatam em pontos, o confronto direto (jogos entre eles) vem primeiro. Se ainda empatar, vale o quociente de pontos (feitos ÷ sofridos) nesses jogos e depois em todos os jogos do campeonato.',
+      },
+    ],
+  },
+  {
     version: '1.7.0',
     date: '2026-12-04',
     items: [

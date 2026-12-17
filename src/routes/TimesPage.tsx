@@ -56,7 +56,10 @@ export function TimesPage() {
     setErro(null)
 
     const confirmados = presencas.map((p) => p.jogador_id)
-    const { erro: erroSorteio } = await sortearTimes(rachaId, racha, confirmados, times)
+    const nomesPorJogador = new Map(
+      presencas.filter((p) => p.jogadores?.nome).map((p) => [p.jogador_id, p.jogadores!.nome]),
+    )
+    const { erro: erroSorteio } = await sortearTimes(rachaId, racha, confirmados, times, nomesPorJogador)
 
     setSorteando(false)
     if (erroSorteio) {

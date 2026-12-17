@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient'
+import { nomeDoTime } from './nomeTime'
 import type { Racha, Time } from './types'
 
 export function embaralhar<T>(lista: T[]): T[] {
@@ -15,6 +16,7 @@ export async function sortearTimes(
   racha: Pick<Racha, 'tamanho_equipe' | 'modo'>,
   confirmadosIds: string[],
   timesAtuais: Time[],
+  nomesPorJogador: Map<string, string> = new Map(),
 ): Promise<{ erro: string | null }> {
   const numTimes = Math.floor(confirmadosIds.length / racha.tamanho_equipe)
 
@@ -46,17 +48,6 @@ export async function sortearTimes(
       )
   }
 
-  const { data: novosTimes, error: erroTimes } = await supabase
-    .from('times')
-    .insert(
-      Array.from({ length: numTimes }, (_, i) => ({ racha_id: rachaId, nome: `Time ${i + 1}`, sorteio: true })),
-    )
-    .select()
-
-  if (erroTimes || !novosTimes) {
-    return { erro: erroTimes?.message ?? 'Erro ao criar times' }
-  }
-
   const sorteados = embaralhar(confirmadosIds)
   const gruposDeTimes: string[][] = Array.from({ length: numTimes }, () => [])
 
@@ -68,6 +59,26 @@ export async function sortearTimes(
     sorteados.slice(0, numTimes * racha.tamanho_equipe).forEach((jogadorId, i) => {
       gruposDeTimes[Math.floor(i / racha.tamanho_equipe)].push(jogadorId)
     })
+  }
+
+  // campeonato de dupla: o time leva o nome de quem joga nele ("Ana S. e Bia C.")
+  // em vez de "Time N". Fora disso (outros tamanhos, jogo rápido) segue "Time N".
+  const nomearPorJogadores = racha.modo === 'torneio' && racha.tamanho_equipe === 2
+
+  const { data: novosTimes, error: erroTimes } = await supabase
+    .from('times')
+    .insert(
+      gruposDeTimes.map((jogadorIds, i) => {
+        const nomeDosJogadores = nomearPorJogadores
+          ? nomeDoTime(jogadorIds.map((id) => nomesPorJogador.get(id) ?? ''))
+          : ''
+        return { racha_id: rachaId, nome: nomeDosJogadores || `Time ${i + 1}`, sorteio: true }
+      }),
+    )
+    .select()
+
+  if (erroTimes || !novosTimes) {
+    return { erro: erroTimes?.message ?? 'Erro ao criar times' }
   }
 
   for (let i = 0; i < numTimes; i++) {

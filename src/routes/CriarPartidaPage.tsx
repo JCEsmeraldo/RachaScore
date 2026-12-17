@@ -1,3 +1,4 @@
+import { nomeDoTime } from '../lib/nomeTime'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
@@ -109,15 +110,6 @@ export function CriarPartidaPage() {
     return b.every((id) => setA.has(id))
   }
 
-  function sugerirNomeDupla(nomes: string[]): string {
-    return nomes
-      .map((nome) => {
-        const partes = nome.trim().split(/\s+/)
-        return partes.length > 1 ? `${partes[0]} ${partes[1][0]}.` : partes[0]
-      })
-      .join(' e ')
-  }
-
   function toggleCustomA(jogadorId: string) {
     setCustomJogadoresA((prev) => {
       let novo: string[]
@@ -134,7 +126,7 @@ export function CriarPartidaPage() {
       }
 
       if (racha?.tamanho_equipe === 2 && novo.length === 2) {
-        setCustomNomeA(sugerirNomeDupla(nomesDosJogadores(novo)))
+        setCustomNomeA(nomeDoTime(nomesDosJogadores(novo)))
       }
 
       return novo
@@ -157,7 +149,7 @@ export function CriarPartidaPage() {
       }
 
       if (racha?.tamanho_equipe === 2 && novo.length === 2) {
-        setCustomNomeB(sugerirNomeDupla(nomesDosJogadores(novo)))
+        setCustomNomeB(nomeDoTime(nomesDosJogadores(novo)))
       }
 
       return novo

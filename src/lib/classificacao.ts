@@ -86,15 +86,18 @@ function desempatarFutebol<T extends ClassificacaoTime>(empatados: T[], partidas
   })
 }
 
-// ---------- Vôlei (regra FIVB do vôlei de praia, fase de grupos) ----------
+// ---------- Vôlei (base na regra FIVB do vôlei de praia, com ajuste) ----------
 // Pontos de partida primeiro (aqui 3 por vitória; num round-robin com o mesmo nº de
-// jogos ordena igual aos 2/1 da FIVB). Em caso de empate:
-//  - 2 times: quociente de pontos corridos (feitos ÷ sofridos) em todos os jogos do
-//    grupo; se persistir, vence quem ganhou o confronto direto.
-//  - 3+ times: pontos de partida nos jogos entre os empatados; depois quociente de
-//    pontos corridos nesses jogos; depois quociente de pontos em todos os jogos do
-//    grupo. A FIVB termina em sorteio/seeding; aqui, nome do time.
-// Fonte: regulamento FIVB Beach Pro Tour Finals 2022, seção 2.3 (Pool Standing).
+// jogos ordena igual aos 2/1 da FIVB). Em caso de empate, com 2 OU MAIS times:
+//  1. pontos de partida nos jogos entre os empatados (confronto direto);
+//  2. quociente de pontos corridos (feitos ÷ sofridos) nesses jogos;
+//  3. quociente de pontos corridos em todos os jogos do grupo;
+//  4. nome do time (a FIVB termina em seeding; o app não tem).
+// Ajuste em relação à FIVB: lá, com 2 times empatados o quociente GERAL vem antes do
+// confronto direto (regra feita pra grupos de 5 em turno único). Como os rachas têm
+// grupos pequenos com ida e volta, o confronto direto vem primeiro — decisão do
+// usuário em 2026-12-17. Fonte da regra base: regulamento FIVB Beach Pro Tour
+// Finals 2022, seção 2.3 (Pool Standing).
 type Totais = { feitos: number; sofridos: number }
 
 // compara quocientes feitos/sofridos sem dividir (evita divisão por zero)
@@ -125,27 +128,7 @@ export function ordenarClassificacaoVolei<T extends ClassificacaoTime>(
 
   const base = [...linhas].sort((a, b) => b.pontos - a.pontos)
   const grupos = agruparEmpatados(base, (a, b) => a.pontos === b.pontos)
-  return grupos.flatMap((g) =>
-    g.length === 1 ? g : g.length === 2 ? desempatarDupla(g, geral, finalizadas) : desempatarGrupo(g, geral, finalizadas),
-  )
-}
-
-function desempatarDupla<T extends ClassificacaoTime>(
-  [x, y]: T[],
-  geral: Map<string, Totais>,
-  finalizadas: PartidaVolei[],
-): T[] {
-  const porQuociente = compararQuociente(geral.get(x.time_id)!, geral.get(y.time_id)!)
-  if (porQuociente !== 0) return porQuociente < 0 ? [x, y] : [y, x]
-
-  const confronto = finalizadas.find(
-    (p) =>
-      (p.time_a_id === x.time_id && p.time_b_id === y.time_id) ||
-      (p.time_a_id === y.time_id && p.time_b_id === x.time_id),
-  )
-  if (confronto?.vencedor_id === x.time_id) return [x, y]
-  if (confronto?.vencedor_id === y.time_id) return [y, x]
-  return x.time_nome.localeCompare(y.time_nome) <= 0 ? [x, y] : [y, x]
+  return grupos.flatMap((g) => (g.length === 1 ? g : desempatarGrupo(g, geral, finalizadas)))
 }
 
 function desempatarGrupo<T extends ClassificacaoTime>(

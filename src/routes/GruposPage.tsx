@@ -85,7 +85,7 @@ export function GruposPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
-        <Tour id="inicio" passos={PASSOS_TOUR} pronto={!loading} />
+        <Tour id="inicio" passos={PASSOS_TOUR} />
 
         <header className="space-y-1">
           <div className="flex items-center justify-between gap-2">

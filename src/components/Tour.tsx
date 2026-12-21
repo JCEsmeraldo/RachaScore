@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 
 // Tutorial guiado: destaca um elemento da tela por vez (data-tour="<alvo>") com
-// um balão explicando. Abre sozinho na primeira visita da tela e pode ser revisto
-// pelo botão "?" (AjudaButton). Passo sem alvo = balão centralizado (boas-vindas).
+// um balão explicando. Só abre quando a pessoa toca no botão "?" (AjudaButton) —
+// nunca sozinho. Passo sem alvo = balão centralizado (boas-vindas).
 // Passo cujo alvo não está na tela (ex.: botão só de organizador) é pulado.
 //
 // `passos` deve ser constante de módulo (referência estável).
@@ -10,30 +10,12 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } f
 export type PassoTour = { alvo?: string; titulo: string; texto: string }
 
 const EVENTO_ABRIR = 'rachascore:abrir-tour'
-const chave = (id: string) => `rachascore-tour:${id}`
-
-// localStorage pode falhar (aba privada) — aí não abre sozinho, mas o "?" funciona
-function jaViu(id: string) {
-  try {
-    return localStorage.getItem(chave(id)) !== null
-  } catch {
-    return true
-  }
-}
-
-function marcarVisto(id: string) {
-  try {
-    localStorage.setItem(chave(id), 'visto')
-  } catch {
-    // ignora
-  }
-}
 
 function alvoDe(passo: PassoTour) {
   return passo.alvo ? document.querySelector<HTMLElement>(`[data-tour="${passo.alvo}"]`) : null
 }
 
-export function Tour({ id, passos, pronto = true }: { id: string; passos: PassoTour[]; pronto?: boolean }) {
+export function Tour({ id, passos }: { id: string; passos: PassoTour[] }) {
   const [ativos, setAtivos] = useState<PassoTour[] | null>(null)
   const [indice, setIndice] = useState(0)
   const [rect, setRect] = useState<DOMRect | null>(null)
@@ -48,17 +30,7 @@ export function Tour({ id, passos, pronto = true }: { id: string; passos: PassoT
     setAtivos(visiveis)
   }, [passos])
 
-  const fechar = useCallback(() => {
-    marcarVisto(id)
-    setAtivos(null)
-  }, [id])
-
-  // primeira visita: abre sozinho quando a tela terminou de carregar
-  useEffect(() => {
-    if (!pronto || jaViu(id)) return
-    const t = setTimeout(abrir, 500)
-    return () => clearTimeout(t)
-  }, [pronto, id, abrir])
+  const fechar = useCallback(() => setAtivos(null), [])
 
   // botão "?" da tela
   useEffect(() => {

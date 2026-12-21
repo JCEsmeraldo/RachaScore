@@ -18,7 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       {
         kind: 'new',
-        text: 'Tutorial guiado: na primeira vez em cada tela (início, grupo, racha e placar) o app mostra, passo a passo, pra que serve cada parte. Dá pra rever a qualquer hora no botão ?.',
+        text: 'Tutorial guiado: toque no botão ? no topo das telas de início, grupo, racha e placar e o app mostra, passo a passo, pra que serve cada parte.',
       },
       {
         kind: 'new',

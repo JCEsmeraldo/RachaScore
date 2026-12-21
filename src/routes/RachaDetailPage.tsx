@@ -179,7 +179,7 @@ export function RachaDetailPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
-        <Tour id="racha" passos={PASSOS_TOUR} pronto={!loading && racha !== null} />
+        <Tour id="racha" passos={PASSOS_TOUR} />
 
         <header className="flex items-center justify-between gap-2">
           <Link to={`/grupos/${grupoId}/rachas`} className="back-link">

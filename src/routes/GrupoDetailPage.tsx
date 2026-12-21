@@ -67,7 +67,7 @@ export function GrupoDetailPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
-        <Tour id="grupo" passos={PASSOS_TOUR} pronto={grupo !== null} />
+        <Tour id="grupo" passos={PASSOS_TOUR} />
 
         <header className="space-y-1">
           <Link to="/" className="back-link">

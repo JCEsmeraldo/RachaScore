@@ -74,7 +74,7 @@ export function CriarRachaPage() {
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
         <header className="space-y-1">
-          <Link to={`/grupos/${grupoId}`} className="text-sm text-neutral-400 hover:text-neutral-200">
+          <Link to={`/grupos/${grupoId}`} className="back-link">
             ← Voltar
           </Link>
           <h1 className="text-xl font-semibold">Criar racha</h1>
@@ -92,7 +92,7 @@ export function CriarRachaPage() {
                     setModalidade(m)
                     setTamanhoEquipe(m === 'volei' ? 2 : 5)
                   }}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-sm capitalize ${
+                  className={`flex min-h-12 flex-1 items-center justify-center rounded-xl border px-3 text-base transition active:scale-[0.98] capitalize ${
                     modalidade === m
                       ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
                       : 'border-neutral-700 bg-neutral-900 text-neutral-300'
@@ -112,7 +112,7 @@ export function CriarRachaPage() {
                   key={m}
                   type="button"
                   onClick={() => setModo(m)}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-sm capitalize ${
+                  className={`flex min-h-12 flex-1 items-center justify-center rounded-xl border px-3 text-base transition active:scale-[0.98] capitalize ${
                     modo === m
                       ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
                       : 'border-neutral-700 bg-neutral-900 text-neutral-300'
@@ -131,7 +131,7 @@ export function CriarRachaPage() {
               min={1}
               value={tamanhoEquipe}
               onChange={(e) => setTamanhoEquipe(Number(e.target.value))}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+              className="field"
             />
           </div>
 
@@ -142,12 +142,12 @@ export function CriarRachaPage() {
               </label>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm text-neutral-300">
+                <label className="flex min-h-11 items-center gap-3 text-base text-neutral-300">
                   <input
                     type="checkbox"
                     checked={usarTempo}
                     onChange={(e) => setUsarTempo(e.target.checked)}
-                    className="accent-emerald-500"
+                    className="size-5 accent-emerald-500"
                   />
                   Limitar por tempo
                 </label>
@@ -158,18 +158,18 @@ export function CriarRachaPage() {
                     value={minutos}
                     onChange={(e) => setMinutos(Number(e.target.value))}
                     placeholder="Minutos por partida"
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                    className="field"
                   />
                 )}
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm text-neutral-300">
+                <label className="flex min-h-11 items-center gap-3 text-base text-neutral-300">
                   <input
                     type="checkbox"
                     checked={usarGols}
                     onChange={(e) => setUsarGols(e.target.checked)}
-                    className="accent-emerald-500"
+                    className="size-5 accent-emerald-500"
                   />
                   Limitar por gols
                 </label>
@@ -180,7 +180,7 @@ export function CriarRachaPage() {
                     value={gols}
                     onChange={(e) => setGols(Number(e.target.value))}
                     placeholder="Gols pra vencer"
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                    className="field"
                   />
                 )}
               </div>
@@ -196,7 +196,7 @@ export function CriarRachaPage() {
                     min={1}
                     value={numSets}
                     onChange={(e) => setNumSets(Number(e.target.value))}
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                    className="field"
                   />
                 </div>
                 <div>
@@ -206,7 +206,7 @@ export function CriarRachaPage() {
                     min={1}
                     value={pontosSet}
                     onChange={(e) => setPontosSet(Number(e.target.value))}
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                    className="field"
                   />
                 </div>
               </div>
@@ -220,7 +220,7 @@ export function CriarRachaPage() {
               value={dataHora}
               onChange={(e) => setDataHora(e.target.value)}
               required
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+              className="field"
             />
           </div>
 
@@ -230,7 +230,7 @@ export function CriarRachaPage() {
               type="text"
               value={local}
               onChange={(e) => setLocal(e.target.value)}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+              className="field"
             />
           </div>
 
@@ -244,7 +244,7 @@ export function CriarRachaPage() {
               value={limiteJogadores}
               onChange={(e) => setLimiteJogadores(e.target.value)}
               placeholder="Sem limite"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+              className="field"
             />
           </div>
 
@@ -253,7 +253,7 @@ export function CriarRachaPage() {
           <button
             type="submit"
             disabled={salvando}
-            className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+            className="btn btn-primary w-full"
           >
             {salvando ? 'Criando...' : 'Criar racha'}
           </button>

@@ -4,6 +4,35 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../lib/AuthContext'
 import { useUnseenChanges } from '../lib/changelog'
 import type { Grupo } from '../lib/types'
+import { NavCard } from '../components/NavCard'
+import { AjudaButton, Tour, type PassoTour } from '../components/Tour'
+
+const PASSOS_TOUR: PassoTour[] = [
+  {
+    titulo: 'Bem-vindo ao RachaScore 👋',
+    texto: 'Aqui você organiza o racha da sua turma: presença, times, placar ao vivo e estatísticas. Bora num tour rápido?',
+  },
+  {
+    alvo: 'criar-grupo',
+    titulo: 'Crie o seu grupo',
+    texto: 'O grupo é a turma fixa do racha (ex.: "Vôlei de Quinta"). Dá um nome e toca em Criar.',
+  },
+  {
+    alvo: 'lista-grupos',
+    titulo: 'Seus grupos ficam aqui',
+    texto: 'Toque num grupo pra criar rachas, chamar a galera e ver as estatísticas.',
+  },
+  {
+    alvo: 'novidades',
+    titulo: 'Novidades do app',
+    texto: 'A bolinha verde avisa quando tem coisa nova.',
+  },
+  {
+    alvo: 'ajuda',
+    titulo: 'Ficou com dúvida?',
+    texto: 'Toque no ? em qualquer tela pra rever o tutorial dela.',
+  },
+]
 
 export function GruposPage() {
   const { session, signOut } = useAuth()
@@ -56,39 +85,41 @@ export function GruposPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
-        <header className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Meus grupos</h1>
-          <div className="flex items-center gap-3 text-sm">
-            <Link to="/novidades" className="text-neutral-400 hover:text-neutral-200">
+        <Tour id="inicio" passos={PASSOS_TOUR} pronto={!loading} />
+
+        <header className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-2xl font-semibold">Meus grupos</h1>
+            <AjudaButton tour="inicio" />
+          </div>
+          <nav className="-ml-3 flex flex-wrap gap-1">
+            <Link to="/novidades" data-tour="novidades" className="btn btn-ghost btn-sm">
               ✨ Novidades
               {unseen && (
-                <span
-                  className="ml-1.5 inline-block size-1.5 rounded-full bg-emerald-400 align-middle"
-                  aria-label="novidade"
-                />
+                <span className="inline-block size-2 rounded-full bg-emerald-400" aria-label="novidade" />
               )}
             </Link>
-            <Link to="/instalar" className="text-neutral-400 hover:text-neutral-200">
+            <Link to="/instalar" className="btn btn-ghost btn-sm">
               📲 Instalar
             </Link>
-            <button onClick={signOut} className="text-neutral-400 hover:text-neutral-200">
+            <button onClick={signOut} className="btn btn-ghost btn-sm text-neutral-400">
               Sair
             </button>
-          </div>
+          </nav>
         </header>
 
-        <form onSubmit={handleCriarGrupo} className="flex gap-2">
+        <form onSubmit={handleCriarGrupo} data-tour="criar-grupo" className="flex gap-2">
           <input
             type="text"
             placeholder="Nome do grupo"
             value={nomeNovoGrupo}
             onChange={(e) => setNomeNovoGrupo(e.target.value)}
-            className="flex-1 rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 placeholder-neutral-500 outline-none focus:border-emerald-500"
+            className="field flex-1"
           />
           <button
             type="submit"
             disabled={criando}
-            className="rounded-lg bg-emerald-500 px-4 py-2 font-medium text-neutral-950 disabled:opacity-50"
+            className="btn btn-primary"
           >
             Criar
           </button>
@@ -101,15 +132,10 @@ export function GruposPage() {
         ) : grupos.length === 0 ? (
           <p className="text-neutral-400">Nenhum grupo ainda. Crie o primeiro acima.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-2" data-tour="lista-grupos">
             {grupos.map((grupo) => (
               <li key={grupo.id}>
-                <Link
-                  to={`/grupos/${grupo.id}`}
-                  className="block rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 hover:border-neutral-700"
-                >
-                  {grupo.nome}
-                </Link>
+                <NavCard to={`/grupos/${grupo.id}`} icone="👥" titulo={grupo.nome} dica="Rachas, membros e estatísticas" />
               </li>
             ))}
           </ul>

@@ -1,5 +1,70 @@
 @import "tailwindcss";
 
-body {
-  margin: 0;
+/*
+ * Base de toque: o app é usado no celular, na beira da quadra.
+ * Todo alvo de toque tem no mínimo 44px (guia da Apple/Material) e
+ * campos usam 16px de fonte (abaixo disso o iPhone dá zoom ao focar).
+ */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  /* sem o atraso de duplo toque — importante no placar, onde se toca rápido */
+  a,
+  button,
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-emerald-400);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-medium transition select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply min-h-11 px-3 text-sm;
+  }
+  .btn-lg {
+    @apply min-h-14 text-lg;
+  }
+  .btn-primary {
+    @apply bg-emerald-500 text-neutral-950 hover:bg-emerald-400;
+  }
+  .btn-secondary {
+    @apply border border-neutral-700 bg-neutral-900 text-neutral-100 hover:border-neutral-500;
+  }
+  .btn-ghost {
+    @apply text-neutral-300 hover:bg-neutral-800/70 hover:text-white;
+  }
+  .btn-danger {
+    @apply border border-red-500/50 bg-red-500/10 text-red-300 hover:bg-red-500/20;
+  }
+
+  /* opção de toque rápido (motivo do ponto, assistência, tipo de erro) */
+  .chip {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-800 px-4 text-sm font-medium text-neutral-100 transition select-none active:scale-[0.97] disabled:opacity-40;
+  }
+
+  .field {
+    @apply min-h-12 w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 text-base text-white placeholder-neutral-500 outline-none focus:border-emerald-500;
+  }
+  .field-sm {
+    @apply min-h-11 rounded-lg border border-neutral-700 bg-neutral-800 px-3 text-sm outline-none focus:border-emerald-500;
+  }
+
+  .back-link {
+    @apply -ml-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-base text-neutral-300 hover:bg-neutral-800/70 hover:text-white;
+  }
 }

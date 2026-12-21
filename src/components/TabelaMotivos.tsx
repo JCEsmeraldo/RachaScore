@@ -149,7 +149,7 @@ export function TabelaMotivos({
               type="button"
               onClick={handleExportar}
               disabled={exportando}
-              className="rounded-lg border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:border-neutral-600 disabled:opacity-50"
+              className="btn btn-secondary btn-sm"
             >
               {exportando ? 'Gerando...' : baixado ? 'Baixado!' : 'Exportar imagem'}
             </button>

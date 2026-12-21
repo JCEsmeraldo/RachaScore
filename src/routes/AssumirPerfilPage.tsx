@@ -80,7 +80,7 @@ export function AssumirPerfilPage() {
               <button
                 onClick={handleAssumir}
                 disabled={entrando}
-                className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+                className="btn btn-primary w-full"
               >
                 {entrando ? 'Assumindo...' : 'Assumir esse perfil'}
               </button>
@@ -88,7 +88,7 @@ export function AssumirPerfilPage() {
               <div className="space-y-2">
                 <button
                   onClick={handleIrParaLogin}
-                  className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950"
+                  className="btn btn-primary w-full"
                 >
                   Entrar ou criar conta pra assumir
                 </button>

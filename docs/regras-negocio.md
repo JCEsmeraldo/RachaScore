@@ -61,7 +61,9 @@ Times (`times`) pertencem a um racha e nunca são fixos entre rachas diferentes.
   - **Marcar erro abre um painel embaixo do jogador** (igual ao do ponto) pra escolher o **tipo do erro** (`eventos_ponto.tipo_erro`): `saque` (na rede ou fora), `ataque_fora`, `ataque_rede`, `passe` (recepção ou levantamento que sai ou morre sem o adversário atacar), `toque_rede` (inclui invasão), `conducao` (dois toques, carregada) e `outro`. `tipo_erro` é nulo em erros sem tipo informado.
   - **Regra pra decidir o que é erro: só marque erro quando o adversário não fez nada pra ganhar o ponto.** Se ele atacou, bloqueou ou sacou ace, o ponto é dele, com o motivo próprio (`corte`/`pinga`/`lob`, `bloqueio`, `saque`) — por isso defesa que falha contra ataque, e recepção que falha contra saque forte, não são erro.
 - Vôlei possui a camada extra de **sets**: cada set tem seu próprio placar, e a partida é decidida pelo número de sets vencidos por cada time.
-- Futebol tem **cronômetro** persistido no banco (não é só um timer local): pode ser iniciado/pausado/zerado, sincroniza entre dispositivos vendo a mesma partida ao vivo, e não encerra sozinho ao bater o tempo configurado (só sinaliza "acréscimos") — quem encerra é o organizador.
+- Futebol e vôlei têm **cronômetro** persistido no banco (não é só um timer local): pode ser iniciado/pausado/zerado, sincroniza entre dispositivos vendo a mesma partida ao vivo, e não encerra sozinho ao bater o tempo configurado (no futebol só sinaliza "acréscimos"; o vôlei não tem limite de tempo) — quem encerra é o organizador.
+- O cronômetro **começa sozinho no primeiro ponto** se ninguém tocou em Iniciar antes (só quando está parado e zerado — pausa manual não é desfeita por ponto novo).
+- Ao encerrar a partida (futebol) ou fechar o set que decide (vôlei), o cronômetro para e o tempo corrido fica em `cronometro_segundos`: é a **duração da partida**. A lista de partidas mostra essa duração e as estatísticas do racha mostram tempo médio, mais longa, mais curta e total (só partidas finalizadas com tempo > 0).
 - Futebol permite registrar **cartões** (amarelo/vermelho) por jogador — é um registro avulso, não afeta placar nem escalação, só estatística.
 - Placar e cronômetro sincronizam em tempo real entre dispositivos (Supabase Realtime) — útil quando mais de uma pessoa acompanha a mesma partida ao vivo.
 
@@ -99,7 +101,7 @@ Quando times empatam em pontos na classificação, o desempate segue esta ordem:
 - **Racha**: evento com modalidade, modo, regras de fim de partida e limite de jogadores (opcional)
 - **Presença**: status do jogador num racha (confirmado / espera / ausente)
 - **Time**: formado a cada racha — fixo pro racha inteiro (torneio) ou por partida (rápido)
-- **Partida**: confronto entre dois times dentro de um racha, com placar granular e cronômetro (futebol)
+- **Partida**: confronto entre dois times dentro de um racha, com placar granular e cronômetro (duração da partida)
 - **Set**: subdivisão da partida (somente vôlei)
 - **Evento de Ponto/Gol**: registro individual de cada ponto, com time, autor opcional e motivo opcional (vôlei)
 - **Escalação de Partida**: quem jogou em qual time numa partida específica (modo rápido)

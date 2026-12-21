@@ -159,7 +159,7 @@ export function TimesPage() {
           <div>
             <Link
               to={`/grupos/${grupoId}/rachas/${rachaId}`}
-              className="text-sm text-neutral-400 hover:text-neutral-200"
+              className="back-link"
             >
               ← Voltar
             </Link>
@@ -169,7 +169,7 @@ export function TimesPage() {
             <button
               onClick={handleSortear}
               disabled={sorteando}
-              className="text-sm text-emerald-400 hover:text-emerald-300 disabled:opacity-50"
+              className="btn btn-primary btn-sm shrink-0"
             >
               {sorteando ? 'Sorteando...' : times.length > 0 ? 'Sortear de novo' : 'Sortear times'}
             </button>
@@ -202,7 +202,7 @@ export function TimesPage() {
                               <select
                                 value={time.id}
                                 onChange={(e) => handleMoverJogador(p.jogador_id, e.target.value || null)}
-                                className="rounded border border-neutral-700 bg-neutral-800 px-1 py-0.5 text-xs"
+                                className="field-sm"
                               >
                                 {times.map((t) => (
                                   <option key={t.id} value={t.id}>
@@ -230,7 +230,7 @@ export function TimesPage() {
                       {souOrganizador && (
                         <button
                           onClick={() => handleApagarTime(time.id)}
-                          className="text-xs text-red-400 hover:text-red-300"
+                          className="btn btn-danger btn-sm"
                         >
                           Apagar
                         </button>
@@ -246,7 +246,7 @@ export function TimesPage() {
                               <select
                                 value={time.id}
                                 onChange={(e) => handleMoverJogador(p.jogador_id, e.target.value || null)}
-                                className="rounded border border-neutral-700 bg-neutral-800 px-1 py-0.5 text-xs"
+                                className="field-sm"
                               >
                                 {times.map((t) => (
                                   <option key={t.id} value={t.id}>
@@ -275,7 +275,7 @@ export function TimesPage() {
                         <select
                           value=""
                           onChange={(e) => handleMoverJogador(p.jogador_id, e.target.value || null)}
-                          className="rounded border border-neutral-700 bg-neutral-800 px-1 py-0.5 text-xs"
+                          className="field-sm"
                         >
                           <option value="">Fora</option>
                           {times.map((t) => (

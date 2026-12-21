@@ -72,7 +72,7 @@ export function RachasPage() {
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
         <header className="space-y-1">
-          <Link to={`/grupos/${grupoId}`} className="text-sm text-neutral-400 hover:text-neutral-200">
+          <Link to={`/grupos/${grupoId}`} className="back-link">
             ← {grupo?.nome ?? 'Voltar'}
           </Link>
           <div className="flex items-center justify-between">
@@ -80,7 +80,7 @@ export function RachasPage() {
             {souOrganizador && (
               <Link
                 to={`/grupos/${grupoId}/rachas/novo`}
-                className="text-sm text-emerald-400 hover:text-emerald-300"
+                className="btn btn-primary btn-sm shrink-0"
               >
                 + Criar racha
               </Link>
@@ -108,7 +108,7 @@ export function RachasPage() {
                     setMostrarFinalizados((v) => !v)
                     setPagina(0)
                   }}
-                  className="text-sm text-neutral-400 hover:text-neutral-200"
+                  className="btn btn-ghost btn-sm -ml-3 text-neutral-400"
                 >
                   {mostrarFinalizados
                     ? 'Ocultar finalizados'
@@ -126,7 +126,7 @@ export function RachasPage() {
                         setFiltroModo(f.valor)
                         setPagina(0)
                       }}
-                      className={`flex-1 rounded-lg border px-3 py-2 text-sm ${
+                      className={`flex min-h-12 flex-1 items-center justify-center rounded-xl border px-3 text-base transition active:scale-[0.98] ${
                         filtroModo === f.valor
                           ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
                           : 'border-neutral-700 bg-neutral-900 text-neutral-300'
@@ -153,7 +153,7 @@ export function RachasPage() {
                       <li key={racha.id}>
                         <Link
                           to={`/grupos/${grupoId}/rachas/${racha.id}`}
-                          className="block rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 hover:border-neutral-700"
+                          className="flex min-h-14 items-center rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 hover:border-neutral-700"
                         >
                           <span className="capitalize">{racha.modalidade}</span>
                           <span className="text-neutral-500"> · {racha.modo === 'torneio' ? 'Torneio' : 'Rápido'} · </span>
@@ -176,7 +176,7 @@ export function RachasPage() {
                         type="button"
                         onClick={() => setPagina(paginaAtual - 1)}
                         disabled={paginaAtual === 0}
-                        className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-neutral-300 disabled:opacity-40"
+                        className="btn btn-secondary btn-sm"
                       >
                         ← Anterior
                       </button>
@@ -187,7 +187,7 @@ export function RachasPage() {
                         type="button"
                         onClick={() => setPagina(paginaAtual + 1)}
                         disabled={paginaAtual >= totalPaginas - 1}
-                        className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-neutral-300 disabled:opacity-40"
+                        className="btn btn-secondary btn-sm"
                       >
                         Próxima →
                       </button>

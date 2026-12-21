@@ -187,7 +187,7 @@ export function MembrosPage() {
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
         <header className="space-y-1">
-          <Link to={`/grupos/${grupoId}`} className="text-sm text-neutral-400 hover:text-neutral-200">
+          <Link to={`/grupos/${grupoId}`} className="back-link">
             ← {grupo?.nome ?? 'Voltar'}
           </Link>
           <h1 className="text-xl font-semibold">Membros</h1>
@@ -199,13 +199,13 @@ export function MembrosPage() {
             <div className="flex gap-2">
               <button
                 onClick={handleCopiarLink}
-                className="flex-1 truncate rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-left text-sm text-neutral-300"
+                className="min-h-12 flex-1 truncate rounded-xl border border-neutral-700 bg-neutral-800 px-3 text-left text-sm text-neutral-300"
               >
                 {linkCopiado ? 'Copiado!' : `${window.location.origin}${import.meta.env.BASE_URL}convite/${grupo.convite_token}`}
               </button>
               <button
                 onClick={handleGerarNovoLink}
-                className="rounded-lg border border-neutral-700 px-3 py-2 text-sm text-neutral-300 hover:border-neutral-600"
+                className="btn btn-secondary btn-sm min-h-12"
               >
                 Gerar novo
               </button>
@@ -233,7 +233,7 @@ export function MembrosPage() {
               <button
                 type="submit"
                 disabled={salvando}
-                className="rounded-lg bg-emerald-500 px-4 py-2 font-medium text-neutral-950 disabled:opacity-50"
+                className="btn btn-primary"
               >
                 Adicionar
               </button>
@@ -252,11 +252,11 @@ export function MembrosPage() {
             {membros.map((membro) => (
               <li
                 key={membro.jogador_id}
-                className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3"
+                className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900 px-4 py-3"
               >
                 <Link
                   to={`/grupos/${grupoId}/jogadores/${membro.jogador_id}`}
-                  className="hover:text-emerald-400"
+                  className="flex min-h-11 flex-wrap items-center hover:text-emerald-400"
                 >
                   {membro.jogadores?.nome ?? '(sem nome)'}
                   {membro.is_admin && (
@@ -276,13 +276,13 @@ export function MembrosPage() {
                     ))}
                 </Link>
                 {souOrganizador && membro.jogadores?.user_id !== grupo?.dono_id && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap gap-2">
                     {!membro.jogadores?.user_id && (
                       <button
                         onClick={() => handleGerarConvitePessoal(membro.jogador_id, membro.jogadores?.nome ?? 'Jogador')}
                         disabled={gerandoConvitePessoal === membro.jogador_id}
                         title="Gera um link pra essa pessoa logar e assumir esse jogador, mantendo o histórico"
-                        className="text-sm text-emerald-400 hover:text-emerald-300 disabled:opacity-50"
+                        className="btn btn-secondary btn-sm"
                       >
                         {convitePessoalCopiado === membro.jogador_id
                           ? 'Copiado!'
@@ -293,13 +293,13 @@ export function MembrosPage() {
                     )}
                     <button
                       onClick={() => handleAlternarAdmin(membro.jogador_id, !membro.is_admin)}
-                      className="text-sm text-neutral-400 hover:text-neutral-200"
+                      className="btn btn-secondary btn-sm"
                     >
                       {membro.is_admin ? 'Remover admin' : 'Tornar admin'}
                     </button>
                     <button
                       onClick={() => handleRemoverMembro(membro.jogador_id)}
-                      className="text-sm text-red-400 hover:text-red-300"
+                      className="btn btn-danger btn-sm"
                     >
                       Remover
                     </button>

@@ -368,7 +368,7 @@ export function CriarPartidaPage() {
         <header className="space-y-1">
           <Link
             to={`/grupos/${grupoId}/rachas/${rachaId}`}
-            className="text-sm text-neutral-400 hover:text-neutral-200"
+            className="back-link"
           >
             ← Voltar
           </Link>
@@ -387,7 +387,7 @@ export function CriarPartidaPage() {
               <select
                 value={ladoASelecao}
                 onChange={(e) => setLadoASelecao(e.target.value)}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                className="field"
               >
                 {opcoesTime(ladoBSelecao)}
               </select>
@@ -405,7 +405,7 @@ export function CriarPartidaPage() {
                     value={customNomeA}
                     onChange={(e) => setCustomNomeA(e.target.value)}
                     placeholder="Nome do novo time"
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    className="field bg-neutral-800"
                   />
                   <div className="space-y-1">
                     {confirmados.map((p) => (
@@ -428,7 +428,7 @@ export function CriarPartidaPage() {
               <select
                 value={ladoBSelecao}
                 onChange={(e) => setLadoBSelecao(e.target.value)}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                className="field"
               >
                 {opcoesTime(ladoASelecao)}
               </select>
@@ -446,7 +446,7 @@ export function CriarPartidaPage() {
                     value={customNomeB}
                     onChange={(e) => setCustomNomeB(e.target.value)}
                     placeholder="Nome do novo time"
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    className="field bg-neutral-800"
                   />
                   <div className="space-y-1">
                     {confirmados.map((p) => (
@@ -469,7 +469,7 @@ export function CriarPartidaPage() {
             <button
               type="submit"
               disabled={salvando}
-              className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+              className="btn btn-primary w-full"
             >
               {salvando ? 'Criando...' : 'Iniciar partida'}
             </button>
@@ -481,7 +481,7 @@ export function CriarPartidaPage() {
               <select
                 value={timeA}
                 onChange={(e) => setTimeA(e.target.value)}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                className="field"
               >
                 {times.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -502,7 +502,7 @@ export function CriarPartidaPage() {
               <select
                 value={timeB}
                 onChange={(e) => setTimeB(e.target.value)}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 outline-none focus:border-emerald-500"
+                className="field"
               >
                 {times.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -523,7 +523,7 @@ export function CriarPartidaPage() {
             <button
               type="submit"
               disabled={salvando}
-              className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+              className="btn btn-primary w-full"
             >
               {salvando ? 'Criando...' : 'Iniciar partida'}
             </button>

@@ -16,6 +16,7 @@ import {
 import { ordenarClassificacao, ordenarClassificacaoVolei, partidasVoleiComPontos } from '../lib/classificacao'
 import { TabelaMotivos } from '../components/TabelaMotivos'
 import { ResumoJogador } from '../components/ResumoJogador'
+import { TempoDeJogo } from '../components/TempoDeJogo'
 import { gerarImagemClassificacao, gerarImagemCombinada, compartilharImagem } from '../lib/exportarImagem'
 import type { ClassificacaoTime, Racha } from '../lib/types'
 
@@ -41,6 +42,7 @@ export function EstatisticasRachaPage() {
   const [presencasVolei, setPresencasVolei] = useState<PresencaParaJogos[]>([])
   const [nomePorJogadorId, setNomePorJogadorId] = useState<Map<string, string>>(new Map())
   const [jogadorAberto, setJogadorAberto] = useState<string | null>(null)
+  const [duracoes, setDuracoes] = useState<number[]>([])
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [exportandoClass, setExportandoClass] = useState(false)
@@ -70,7 +72,7 @@ export function EstatisticasRachaPage() {
       const [{ data: partidasData }, { data: classificacaoData, error: erroClass }] = await Promise.all([
         supabase
           .from('partidas')
-          .select('id, racha_id, time_a_id, time_b_id, vencedor_id, status, placar_a, placar_b, created_at')
+          .select('id, racha_id, time_a_id, time_b_id, vencedor_id, status, placar_a, placar_b, cronometro_segundos, created_at')
           .eq('racha_id', rachaId)
           .order('created_at', { ascending: true }),
         rachaData.modo === 'torneio'
@@ -100,6 +102,7 @@ export function EstatisticasRachaPage() {
       }
       setPartidaIdsOrdenadas(partidaIds)
       setPartidasComData(partidas)
+      setDuracoes(partidas.filter((p) => p.status === 'finalizada' && p.cronometro_segundos > 0).map((p) => p.cronometro_segundos))
 
       if (partidaIds.length > 0) {
         const [{ data: eventosData, error: erroEventos }, { data: escalacoesData }, { data: presencasData }] =
@@ -251,7 +254,7 @@ export function EstatisticasRachaPage() {
         <header>
           <Link
             to={`/grupos/${grupoId}/rachas/${rachaId}`}
-            className="text-sm text-neutral-400 hover:text-neutral-200"
+            className="back-link"
           >
             ← Voltar
           </Link>
@@ -264,6 +267,8 @@ export function EstatisticasRachaPage() {
           <p className="text-neutral-400">Carregando...</p>
         ) : (
           <>
+            <TempoDeJogo duracoes={duracoes} />
+
             {racha?.modo === 'torneio' && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -274,7 +279,7 @@ export function EstatisticasRachaPage() {
                         type="button"
                         onClick={handleExportarClassificacao}
                         disabled={exportandoClass}
-                        className="rounded-lg border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:border-neutral-600 disabled:opacity-50"
+                        className="btn btn-secondary btn-sm"
                       >
                         {exportandoClass ? 'Gerando...' : classBaixado ? 'Baixado!' : 'Exportar classificação'}
                       </button>
@@ -283,7 +288,7 @@ export function EstatisticasRachaPage() {
                           type="button"
                           onClick={handleExportarTudo}
                           disabled={exportandoTudo}
-                          className="rounded-lg border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:border-neutral-600 disabled:opacity-50"
+                          className="btn btn-secondary btn-sm"
                         >
                           {exportandoTudo ? 'Gerando...' : tudoBaixado ? 'Baixado!' : 'Exportar tudo'}
                         </button>

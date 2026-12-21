@@ -351,7 +351,7 @@ export function EstatisticasGrupoPage() {
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
         <header>
-          <Link to={`/grupos/${grupoId}`} className="text-sm text-neutral-400 hover:text-neutral-200">
+          <Link to={`/grupos/${grupoId}`} className="back-link">
             ← Voltar
           </Link>
           <h1 className="text-xl font-semibold">Estatísticas do grupo</h1>

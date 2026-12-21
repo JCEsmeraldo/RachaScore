@@ -21,7 +21,7 @@ export function ChangelogPage() {
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
         <header>
-          <Link to="/" className="text-sm text-neutral-400 hover:text-neutral-200">
+          <Link to="/" className="back-link">
             ← Voltar
           </Link>
         </header>

@@ -101,7 +101,7 @@ export function AvaliarPage() {
         <header>
           <Link
             to={`/grupos/${grupoId}/rachas/${rachaId}`}
-            className="text-sm text-neutral-400 hover:text-neutral-200"
+            className="back-link"
           >
             ← Voltar
           </Link>
@@ -152,7 +152,7 @@ export function AvaliarPage() {
             <button
               onClick={handleSalvar}
               disabled={salvando}
-              className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+              className="btn btn-primary w-full"
             >
               {salvando ? 'Salvando...' : salvo ? 'Salvo ✓' : 'Salvar avaliações'}
             </button>

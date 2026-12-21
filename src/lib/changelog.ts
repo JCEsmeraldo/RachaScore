@@ -13,6 +13,24 @@ export const APP_VERSION = __APP_VERSION__
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.9.0',
+    date: '2026-12-21',
+    items: [
+      {
+        kind: 'new',
+        text: 'Tutorial guiado: na primeira vez em cada tela (início, grupo, racha e placar) o app mostra, passo a passo, pra que serve cada parte. Dá pra rever a qualquer hora no botão ?.',
+      },
+      {
+        kind: 'new',
+        text: 'Tempo de jogo: o cronômetro começa sozinho no primeiro ponto (ou no Iniciar), vale também pro vôlei e o tempo fica salvo quando a partida acaba. A lista de partidas mostra a duração e as estatísticas do racha mostram tempo médio, partida mais longa e mais curta.',
+      },
+      {
+        kind: 'improved',
+        text: 'Botões maiores no app todo, pensados pro celular: placar, motivo do ponto, erro, cartões, presença e voltar ficaram fáceis de acertar com o dedo. Campos de texto não dão mais zoom no iPhone.',
+      },
+    ],
+  },
+  {
     version: '1.8.0',
     date: '2026-12-17',
     items: [

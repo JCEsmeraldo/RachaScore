@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../lib/AuthContext'
 import { TIPOS_ERRO, montarTabelaMotivos } from '../lib/estatisticas'
 import { TabelaMotivos } from '../components/TabelaMotivos'
+import { AjudaButton, Tour, type PassoTour } from '../components/Tour'
+import { abreviarNome } from '../lib/nomeTime'
 import type {
   Cartao,
   ConfigFutebol,
@@ -47,6 +49,22 @@ function formatarCronometro(segundos: number) {
 }
 
 // segundos acumulados + tempo real decorrido desde a última atualização, se rodando
+// para o cronômetro guardando o tempo corrido (fica salvo como duração da partida)
+function camposParar(partida: Partida) {
+  return {
+    cronometro_segundos: segundosAoVivo(partida, Date.now()),
+    cronometro_rodando: false,
+    cronometro_atualizado_em: new Date().toISOString(),
+  }
+}
+
+// cronômetro começa sozinho no primeiro ponto (se ninguém tocou em Iniciar)
+function camposIniciarNoPrimeiroPonto(partida: Partida) {
+  return !partida.cronometro_rodando && partida.cronometro_segundos === 0
+    ? { cronometro_rodando: true, cronometro_atualizado_em: new Date().toISOString() }
+    : {}
+}
+
 function segundosAoVivo(partida: Partida, agora: number) {
   if (!partida.cronometro_rodando || !partida.cronometro_atualizado_em) {
     return partida.cronometro_segundos
@@ -54,6 +72,40 @@ function segundosAoVivo(partida: Partida, agora: number) {
   const decorrido = Math.floor((agora - new Date(partida.cronometro_atualizado_em).getTime()) / 1000)
   return partida.cronometro_segundos + Math.max(decorrido, 0)
 }
+
+const PASSO_PLACAR: PassoTour = {
+  alvo: 'placar',
+  titulo: 'Placar ao vivo',
+  texto: 'Atualiza sozinho no celular de todo mundo. O cronômetro começa no primeiro ponto (ou no Iniciar) e o tempo fica salvo quando a partida acaba.',
+}
+
+const PASSOS_VOLEI: PassoTour[] = [
+  PASSO_PLACAR,
+  {
+    alvo: 'jogador',
+    titulo: 'Marque o ponto',
+    texto: 'Toque em quem fez o ponto e escolha como foi: pinga, corte, saque…',
+  },
+  {
+    alvo: 'erro',
+    titulo: 'Alguém errou?',
+    texto: 'Toque em Erro do lado de quem errou: o ponto vai pro adversário e fica registrado o tipo do erro.',
+  },
+  { alvo: 'desfazer', titulo: 'Tocou errado?', texto: 'Desfaz o último ponto marcado.' },
+  { alvo: 'fechar', titulo: 'Fim do set', texto: 'Quando o set acabar, feche aqui. O próximo começa sozinho.' },
+]
+
+const PASSOS_FUTEBOL: PassoTour[] = [
+  PASSO_PLACAR,
+  {
+    alvo: 'jogador',
+    titulo: 'Marque o gol',
+    texto: 'Toque em quem fez o gol e depois em quem deu a assistência (ou Ninguém).',
+  },
+  { alvo: 'cartoes', titulo: 'Cartões', texto: 'Amarelo ou vermelho pro jogador. Não mexe no placar.' },
+  { alvo: 'desfazer', titulo: 'Tocou errado?', texto: 'Desfaz o último gol marcado.' },
+  { alvo: 'fechar', titulo: 'Fim de jogo', texto: 'Encerra a partida com o placar atual.' },
+]
 
 export function PartidaDetailPage() {
   const { grupoId, rachaId, partidaId } = useParams<{
@@ -75,7 +127,7 @@ export function PartidaDetailPage() {
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   // painel aberto embaixo de um jogador: motivos do ponto/assistência, ou tipos de erro
-  const [expandido, setExpandido] = useState<{ jogadorId: string; modo: 'ponto' | 'erro' } | null>(null)
+  const [expandido, setExpandido] = useState<{ jogadorId: string; modo: 'ponto' | 'erro' | 'cartao' } | null>(null)
   const [agora, setAgora] = useState(() => Date.now())
   const [cartoes, setCartoes] = useState<Cartao[]>([])
   const [eventos, setEventos] = useState<EventoSumula[]>([])
@@ -250,7 +302,7 @@ export function PartidaDetailPage() {
     return () => window.clearInterval(id)
   }, [partida?.cronometro_rodando])
 
-  function alternarPainel(jogadorId: string, modo: 'ponto' | 'erro') {
+  function alternarPainel(jogadorId: string, modo: 'ponto' | 'erro' | 'cartao') {
     setExpandido((atual) => (atual?.jogadorId === jogadorId && atual.modo === modo ? null : { jogadorId, modo }))
   }
 
@@ -298,17 +350,20 @@ export function PartidaDetailPage() {
       return
     }
 
+    const iniciar = camposIniciarNoPrimeiroPonto(partida)
+
     if (ehVolei && setAtual) {
       const campo = ehTimeA ? 'placar_a' : 'placar_b'
       await supabase
         .from('sets')
         .update({ [campo]: setAtual[campo] + 1 })
         .eq('id', setAtual.id)
+      if (Object.keys(iniciar).length > 0) await supabase.from('partidas').update(iniciar).eq('id', partidaId)
     } else {
       const campo = ehTimeA ? 'placar_a' : 'placar_b'
       await supabase
         .from('partidas')
-        .update({ [campo]: partida[campo] + 1 })
+        .update({ [campo]: partida[campo] + 1, ...iniciar })
         .eq('id', partidaId)
     }
 
@@ -425,7 +480,7 @@ export function PartidaDetailPage() {
     if (novoPlacar >= setsPraVencer) {
       await supabase
         .from('partidas')
-        .update({ status: 'finalizada', vencedor_id: vencedorId })
+        .update({ status: 'finalizada', vencedor_id: vencedorId, ...camposParar(partida) })
         .eq('id', partida.id)
     } else {
       await supabase.from('sets').insert({ partida_id: partida.id, numero: setAtual.numero + 1 })
@@ -447,7 +502,7 @@ export function PartidaDetailPage() {
 
     await supabase
       .from('partidas')
-      .update({ status: 'finalizada', vencedor_id: vencedorId })
+      .update({ status: 'finalizada', vencedor_id: vencedorId, ...camposParar(partida) })
       .eq('id', partida.id)
 
     carregar()
@@ -458,11 +513,7 @@ export function PartidaDetailPage() {
 
     if (partida.cronometro_rodando) {
       // pausar: consolida o tempo decorrido em cronometro_segundos
-      const segundos = segundosAoVivo(partida, Date.now())
-      await supabase
-        .from('partidas')
-        .update({ cronometro_segundos: segundos, cronometro_rodando: false, cronometro_atualizado_em: new Date().toISOString() })
-        .eq('id', partida.id)
+      await supabase.from('partidas').update(camposParar(partida)).eq('id', partida.id)
     } else {
       await supabase
         .from('partidas')
@@ -515,49 +566,55 @@ export function PartidaDetailPage() {
 
     return (
       <div className="space-y-2">
-        <h3 className="text-sm font-medium text-neutral-400">{nome}</h3>
-        {jogadores.map((j) => {
+        <h3 className="truncate text-sm font-medium text-neutral-400">{nome}</h3>
+        {jogadores.map((j, indiceJogador) => {
           const cartoesJ = cartoesDoJogador(j.jogador_id)
+          const primeiroJogador = indiceJogador === 0 && timeId === ladoEsq.id
           return (
             <div key={j.jogador_id}>
-              <div className="flex gap-1">
+              <div className="flex gap-1.5">
                 <button
                   onClick={() => alternarPainel(j.jogador_id, 'ponto')}
-                  className="flex-1 rounded-lg border border-neutral-700 bg-neutral-900 px-2 py-2 text-sm hover:border-emerald-500 disabled:opacity-40"
+                  data-tour={primeiroJogador ? 'jogador' : undefined}
+                  className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-xl border px-1 leading-tight transition select-none active:scale-[0.97] disabled:opacity-40 ${
+                    expandido?.jogadorId === j.jogador_id && expandido.modo === 'ponto'
+                      ? 'border-emerald-500 bg-emerald-500/10'
+                      : 'border-neutral-700 bg-neutral-900 hover:border-emerald-500'
+                  }`}
                 >
-                  +1 {j.nome}
-                  {cartoesJ.amarelo > 0 && ` 🟨${cartoesJ.amarelo > 1 ? cartoesJ.amarelo : ''}`}
-                  {cartoesJ.vermelho > 0 && ' 🟥'}
+                  <span className="text-xs font-semibold text-emerald-400">+1</span>
+                  <span className="max-w-full truncate">
+                    {abreviarNome(j.nome)}
+                    {cartoesJ.amarelo > 0 && ` 🟨${cartoesJ.amarelo > 1 ? cartoesJ.amarelo : ''}`}
+                    {cartoesJ.vermelho > 0 && ' 🟥'}
+                  </span>
                 </button>
                 {!ehVolei && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleCartao(j.jogador_id, 'amarelo')}
-                      title="Cartão amarelo"
-                      className="rounded-lg border border-neutral-800 px-2 text-sm hover:border-amber-400 disabled:opacity-40"
-                    >
-                      🟨
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCartao(j.jogador_id, 'vermelho')}
-                      title="Cartão vermelho"
-                      className="rounded-lg border border-neutral-800 px-2 text-sm hover:border-red-400 disabled:opacity-40"
-                    >
-                      🟥
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => alternarPainel(j.jogador_id, 'cartao')}
+                    title="Dar cartão"
+                    aria-label={`Dar cartão pra ${j.nome}`}
+                    data-tour={primeiroJogador ? 'cartoes' : undefined}
+                    className={`min-h-14 w-14 shrink-0 rounded-xl border text-sm transition select-none hover:border-amber-400 active:scale-[0.97] disabled:opacity-40 ${
+                      expandido?.jogadorId === j.jogador_id && expandido.modo === 'cartao'
+                        ? 'border-amber-400 bg-amber-500/10'
+                        : 'border-neutral-800'
+                    }`}
+                  >
+                    🟨🟥
+                  </button>
                 )}
                 {ehVolei && (
                   <button
                     type="button"
                     onClick={() => alternarPainel(j.jogador_id, 'erro')}
                     title="Erro — ponto pro adversário"
-                    className={`rounded-lg border px-2 text-xs hover:border-red-400 hover:text-red-400 disabled:opacity-40 ${
+                    data-tour={primeiroJogador ? 'erro' : undefined}
+                    className={`min-h-14 w-14 shrink-0 rounded-xl border text-sm font-medium transition select-none hover:border-red-400 hover:text-red-400 active:scale-[0.97] disabled:opacity-40 ${
                       expandido?.jogadorId === j.jogador_id && expandido.modo === 'erro'
-                        ? 'border-red-400 text-red-400'
-                        : 'border-neutral-800 text-neutral-500'
+                        ? 'border-red-400 bg-red-500/10 text-red-400'
+                        : 'border-neutral-800 text-neutral-400'
                     }`}
                   >
                     Erro
@@ -565,17 +622,17 @@ export function PartidaDetailPage() {
                 )}
               </div>
               {ehVolei && expandido?.jogadorId === j.jogador_id && expandido.modo === 'erro' && (
-                <div className="mt-1 space-y-1 rounded-lg border border-red-500/40 bg-red-500/5 p-2">
-                  <p className="text-xs text-neutral-400">
+                <div className="mt-1.5 space-y-2 rounded-xl border border-red-500/40 bg-red-500/5 p-2">
+                  <p className="text-sm text-neutral-300">
                     Tipo do erro · ponto pro {(timeAdversarioId === ladoA.id ? ladoA : ladoB).time?.nome}
                   </p>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {TIPOS_ERRO.map((t) => (
                       <button
                         key={t.valor}
                         type="button"
                         onClick={() => handleEscolherTipoErro(timeAdversarioId, j.jogador_id, t.valor)}
-                        className="rounded-full bg-neutral-800 px-2 py-1 text-xs text-neutral-200 hover:bg-red-500/20 hover:text-red-400 disabled:opacity-40"
+                        className="chip flex-1 px-3 hover:bg-red-500/20 hover:text-red-400"
                       >
                         {t.label}
                       </button>
@@ -583,42 +640,69 @@ export function PartidaDetailPage() {
                   </div>
                 </div>
               )}
+              {!ehVolei && expandido?.jogadorId === j.jogador_id && expandido.modo === 'cartao' && (
+                <div className="mt-1.5 flex gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExpandido(null)
+                      handleCartao(j.jogador_id, 'amarelo')
+                    }}
+                    className="chip flex-1 px-2 hover:bg-amber-500/20"
+                  >
+                    🟨 Amarelo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExpandido(null)
+                      handleCartao(j.jogador_id, 'vermelho')
+                    }}
+                    className="chip flex-1 px-2 hover:bg-red-500/20"
+                  >
+                    🟥 Vermelho
+                  </button>
+                </div>
+              )}
               {expandido?.jogadorId === j.jogador_id && expandido.modo === 'ponto' && (
-                <div className="mt-1 flex flex-wrap gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/5 p-2">
-                  {ehVolei
-                    ? MOTIVOS.map((m) => (
-                        <button
-                          key={m.valor}
-                          type="button"
-                          onClick={() => handleEscolherMotivo(timeId, j.jogador_id, m.valor)}
-                          className="rounded-full bg-neutral-800 px-2 py-1 text-xs text-neutral-200 hover:bg-emerald-500/20 hover:text-emerald-400 disabled:opacity-40"
-                        >
-                          {m.label}
-                        </button>
-                      ))
-                    : (
-                        <>
+                <div className="mt-1.5 space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-2">
+                  <p className="text-sm text-neutral-300">{ehVolei ? 'Como foi o ponto?' : 'Quem deu a assistência?'}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ehVolei
+                      ? MOTIVOS.map((m) => (
                           <button
+                            key={m.valor}
                             type="button"
-                            onClick={() => handleEscolherAssistencia(timeId, j.jogador_id, null)}
-                            className="rounded-full bg-neutral-800 px-2 py-1 text-xs text-neutral-400 hover:bg-emerald-500/20 hover:text-emerald-400 disabled:opacity-40"
+                            onClick={() => handleEscolherMotivo(timeId, j.jogador_id, m.valor)}
+                            className="chip flex-1 px-3 hover:bg-emerald-500/20 hover:text-emerald-400"
                           >
-                            Sem assistência
+                            {m.label}
                           </button>
-                          {jogadores
-                            .filter((t) => t.jogador_id !== j.jogador_id)
-                            .map((t) => (
-                              <button
-                                key={t.jogador_id}
-                                type="button"
-                                onClick={() => handleEscolherAssistencia(timeId, j.jogador_id, t.jogador_id)}
-                                className="rounded-full bg-neutral-800 px-2 py-1 text-xs text-neutral-200 hover:bg-emerald-500/20 hover:text-emerald-400 disabled:opacity-40"
-                              >
-                                {t.nome}
-                              </button>
-                            ))}
-                        </>
-                      )}
+                        ))
+                      : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleEscolherAssistencia(timeId, j.jogador_id, null)}
+                              className="chip flex-1 px-3 text-neutral-400 hover:bg-emerald-500/20 hover:text-emerald-400"
+                            >
+                              Ninguém
+                            </button>
+                            {jogadores
+                              .filter((t) => t.jogador_id !== j.jogador_id)
+                              .map((t) => (
+                                <button
+                                  key={t.jogador_id}
+                                  type="button"
+                                  onClick={() => handleEscolherAssistencia(timeId, j.jogador_id, t.jogador_id)}
+                                  className="chip flex-1 px-3 hover:bg-emerald-500/20 hover:text-emerald-400"
+                                >
+                                  {abreviarNome(t.nome)}
+                                </button>
+                              ))}
+                          </>
+                        )}
+                  </div>
                 </div>
               )}
             </div>
@@ -626,7 +710,7 @@ export function PartidaDetailPage() {
         })}
         <button
           onClick={() => handlePonto(timeId, null, null)}
-          className="w-full rounded-lg border border-neutral-800 px-2 py-2 text-xs text-neutral-500 hover:border-neutral-600 disabled:opacity-40"
+          className="btn btn-sm w-full border border-dashed border-neutral-700 text-neutral-400 hover:border-neutral-500"
         >
           +1 sem autor
         </button>
@@ -637,24 +721,26 @@ export function PartidaDetailPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
-        <header className="flex items-center justify-between">
-          <Link
-            to={`/grupos/${grupoId}/rachas/${rachaId}`}
-            className="text-sm text-neutral-400 hover:text-neutral-200"
-          >
-            ← Voltar pro racha
+        <Tour id={ehVolei ? 'placar-volei' : 'placar-futebol'} passos={ehVolei ? PASSOS_VOLEI : PASSOS_FUTEBOL} />
+
+        <header className="flex items-center justify-between gap-1">
+          <Link to={`/grupos/${grupoId}/rachas/${rachaId}`} className="back-link">
+            ← Racha
           </Link>
-          <button
-            type="button"
-            onClick={() => setInvertido((v) => !v)}
-            title="Inverter lado dos times na tela"
-            className="text-sm text-neutral-400 hover:text-neutral-200"
-          >
-            ⇄ Inverter lados
-          </button>
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={() => setInvertido((v) => !v)}
+              title="Inverter lado dos times na tela"
+              className="btn btn-ghost btn-sm"
+            >
+              ⇄ Inverter lados
+            </button>
+            <AjudaButton tour={ehVolei ? 'placar-volei' : 'placar-futebol'} />
+          </div>
         </header>
 
-        <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-6 text-center">
+        <div data-tour="placar" className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5 text-center">
           {finalizada && <p className="mb-2 text-sm font-medium text-emerald-400">Partida finalizada</p>}
           {ehVolei && !umSetSo && (
             <p className="mb-1 text-sm text-neutral-400">
@@ -663,32 +749,31 @@ export function PartidaDetailPage() {
             </p>
           )}
 
-          {!ehVolei && (() => {
-            const minutos = (racha.config as ConfigFutebol).minutos
+          {(() => {
+            // vôlei não tem limite de tempo: o cronômetro só conta a duração
+            const minutos = ehVolei ? undefined : (racha.config as ConfigFutebol).minutos
             const limiteSegundos = minutos ? minutos * 60 : null
             const emAcrescimo = limiteSegundos !== null && cronometroSegundos >= limiteSegundos
 
             return (
               <div className="mb-3 space-y-1">
-                <p className={`text-2xl font-mono ${emAcrescimo ? 'text-amber-400' : 'text-neutral-200'}`}>
+                <p className={`text-3xl font-mono tabular-nums ${emAcrescimo ? 'text-amber-400' : 'text-neutral-200'}`}>
                   {formatarCronometro(cronometroSegundos)}
                   {limiteSegundos !== null && (
                     <span className="text-sm text-neutral-500"> / {formatarCronometro(limiteSegundos)}</span>
                   )}
                 </p>
-                {emAcrescimo && <p className="text-xs text-amber-400">Acréscimos</p>}
+                {finalizada && cronometroSegundos > 0 && <p className="text-xs text-neutral-500">Tempo de jogo</p>}
+                {emAcrescimo && !finalizada && <p className="text-xs text-amber-400">Acréscimos</p>}
                 {souOrganizador && !finalizada && (
-                  <div className="flex justify-center gap-2">
+                  <div className="flex justify-center gap-2 pt-1">
                     <button
                       onClick={handleIniciarPausarCronometro}
-                      className="rounded-lg border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:border-neutral-600"
+                      className={`btn btn-sm min-w-28 ${partida.cronometro_rodando ? 'btn-secondary' : 'btn-primary'}`}
                     >
-                      {partida.cronometro_rodando ? 'Pausar' : 'Iniciar'}
+                      {partida.cronometro_rodando ? '❚❚ Pausar' : '▶ Iniciar'}
                     </button>
-                    <button
-                      onClick={handleZerarCronometro}
-                      className="rounded-lg border border-neutral-800 px-3 py-1 text-xs text-neutral-500 hover:border-neutral-600"
-                    >
+                    <button onClick={handleZerarCronometro} className="btn btn-ghost btn-sm text-neutral-400">
                       Zerar
                     </button>
                   </div>
@@ -699,12 +784,12 @@ export function PartidaDetailPage() {
           <div className="flex items-center justify-center gap-6">
             <div className="flex-1">
               <p className="truncate text-sm text-neutral-400">{ladoEsq.time?.nome}</p>
-              <p className="text-4xl font-bold">{ladoEsq.placar}</p>
+              <p className="text-6xl font-bold tabular-nums">{ladoEsq.placar}</p>
             </div>
             <span className="text-2xl text-neutral-600">x</span>
             <div className="flex-1">
               <p className="truncate text-sm text-neutral-400">{ladoDir.time?.nome}</p>
-              <p className="text-4xl font-bold">{ladoDir.placar}</p>
+              <p className="text-6xl font-bold tabular-nums">{ladoDir.placar}</p>
             </div>
           </div>
         </div>
@@ -713,18 +798,23 @@ export function PartidaDetailPage() {
           <button
             onClick={handleDesfazerUltimoPonto}
             disabled={salvando}
-            className="text-sm text-neutral-400 hover:text-neutral-200 disabled:opacity-50"
+            data-tour="desfazer"
+            className="btn btn-secondary btn-sm w-full"
           >
             ↩ Desfazer último ponto
           </button>
         )}
 
-        {salvando && (
-          <p className="flex items-center justify-center gap-2 text-xs text-neutral-500">
-            <span className="h-3 w-3 animate-spin rounded-full border-2 border-neutral-700 border-t-emerald-400" />
-            Salvando...
-          </p>
-        )}
+        {/* flutuante: aparecer/sumir não empurra os botões no meio do toque */}
+        <p
+          aria-live="polite"
+          className={`pointer-events-none fixed top-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-xs text-neutral-300 shadow-lg transition-opacity ${
+            salvando ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-neutral-700 border-t-emerald-400" />
+          Salvando...
+        </p>
 
         {erro && <p className="text-sm text-red-400">{erro}</p>}
 
@@ -740,7 +830,8 @@ export function PartidaDetailPage() {
               <button
                 onClick={handleFecharSet}
                 disabled={salvando}
-                className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+                data-tour="fechar"
+                className="btn btn-primary btn-lg w-full"
               >
                 Fechar set
               </button>
@@ -748,7 +839,8 @@ export function PartidaDetailPage() {
               <button
                 onClick={handleEncerrarPartida}
                 disabled={salvando}
-                className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 disabled:opacity-50"
+                data-tour="fechar"
+                className="btn btn-primary btn-lg w-full"
               >
                 Encerrar partida
               </button>

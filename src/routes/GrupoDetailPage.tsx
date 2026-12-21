@@ -2,6 +2,26 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import type { Grupo } from '../lib/types'
+import { NavCard } from '../components/NavCard'
+import { AjudaButton, Tour, type PassoTour } from '../components/Tour'
+
+const PASSOS_TOUR: PassoTour[] = [
+  {
+    alvo: 'rachas',
+    titulo: 'Rachas',
+    texto: 'Cada dia de jogo é um racha. Crie aqui e acompanhe presença, times e placar.',
+  },
+  {
+    alvo: 'membros',
+    titulo: 'Membros',
+    texto: 'Adicione a galera e mande o link de convite pelo WhatsApp.',
+  },
+  {
+    alvo: 'estatisticas',
+    titulo: 'Estatísticas',
+    texto: 'Ranking e números de todos os rachas do grupo, jogador por jogador.',
+  },
+]
 
 export function GrupoDetailPage() {
   const { grupoId } = useParams<{ grupoId: string }>()
@@ -47,38 +67,44 @@ export function GrupoDetailPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
+        <Tour id="grupo" passos={PASSOS_TOUR} pronto={grupo !== null} />
+
         <header className="space-y-1">
-          <Link to="/" className="text-sm text-neutral-400 hover:text-neutral-200">
+          <Link to="/" className="back-link">
             ← Meus grupos
           </Link>
-          <h1 className="text-xl font-semibold">{grupo?.nome ?? '...'}</h1>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-2xl font-semibold">{grupo?.nome ?? '...'}</h1>
+            <AjudaButton tour="grupo" />
+          </div>
         </header>
 
         {erro && <p className="text-sm text-red-400">{erro}</p>}
 
         <div className="space-y-2">
-          <Link
+          <NavCard
             to={`/grupos/${grupoId}/rachas`}
-            className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-          >
-            <span className="font-medium">Rachas</span>
-            <span className="text-sm text-neutral-500">{totalRachas}</span>
-          </Link>
-
-          <Link
+            tour="rachas"
+            icone="📅"
+            titulo="Rachas"
+            dica="Os dias de jogo do grupo"
+            contagem={totalRachas}
+          />
+          <NavCard
             to={`/grupos/${grupoId}/membros`}
-            className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-          >
-            <span className="font-medium">Membros</span>
-            <span className="text-sm text-neutral-500">{totalMembros}</span>
-          </Link>
-
-          <Link
+            tour="membros"
+            icone="👥"
+            titulo="Membros"
+            dica="A galera e os convites"
+            contagem={totalMembros}
+          />
+          <NavCard
             to={`/grupos/${grupoId}/estatisticas`}
-            className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-          >
-            <span className="font-medium">Estatísticas</span>
-          </Link>
+            tour="estatisticas"
+            icone="📊"
+            titulo="Estatísticas"
+            dica="Ranking e números do grupo"
+          />
         </div>
       </div>
     </div>

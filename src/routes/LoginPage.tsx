@@ -78,7 +78,7 @@ export function LoginPage() {
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               required
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-white placeholder-neutral-500 outline-none focus:border-emerald-500"
+              className="field bg-neutral-800"
             />
             <input
               type="text"
@@ -86,7 +86,7 @@ export function LoginPage() {
               value={sobrenome}
               onChange={(e) => setSobrenome(e.target.value)}
               required
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-white placeholder-neutral-500 outline-none focus:border-emerald-500"
+              className="field bg-neutral-800"
             />
           </div>
         )}
@@ -97,7 +97,7 @@ export function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-white placeholder-neutral-500 outline-none focus:border-emerald-500"
+          className="field bg-neutral-800"
         />
 
         <input
@@ -107,7 +107,7 @@ export function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
           minLength={6}
-          className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-white placeholder-neutral-500 outline-none focus:border-emerald-500"
+          className="field bg-neutral-800"
         />
 
         {error && <p className="text-sm text-red-400">{error}</p>}
@@ -116,7 +116,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-emerald-500 py-2 font-medium text-neutral-950 transition disabled:opacity-50"
+          className="btn btn-primary w-full"
         >
           {submitting ? 'Aguarde...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
         </button>

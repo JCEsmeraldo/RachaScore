@@ -16,7 +16,8 @@ App pra organizar rachas(peladas) de futebol e vôlei de um grupo fixo de amigos
 - Racha em modo **torneio** (times fixos, classificação) ou **rápido** (times montados partida a partida, com time personalizado na hora)
 - Presença com limite de jogadores e lista de espera automática
 - Placar granular por evento de ponto/gol — motivo do ponto no vôlei, assistência e cartões no futebol
-- Cronômetro do futebol persistido no banco, sincronizado ao vivo entre dispositivos
+- Cronômetro (futebol e vôlei) persistido no banco, sincronizado ao vivo, que começa no primeiro ponto e guarda a duração de cada partida
+- Tutorial guiado nas telas principais (início, grupo, racha e placar)
 - Sorteio de times preservando histórico de partidas já jogadas
 - Estatísticas por racha, por grupo e por jogador
 - Avaliação de jogadores (nota 1-5 por racha, média por modalidade)

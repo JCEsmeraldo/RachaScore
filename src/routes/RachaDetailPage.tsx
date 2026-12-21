@@ -5,6 +5,42 @@ import { compartilhar, gerarTextoCompartilhar } from '../lib/compartilhar'
 import { rachaFinalizado } from '../lib/racha'
 import { useSouOrganizador } from '../lib/useSouOrganizador'
 import type { ConfigFutebol, ConfigVolei, PresencaComJogador, Racha } from '../lib/types'
+import { NavCard } from '../components/NavCard'
+import { AjudaButton, Tour, type PassoTour } from '../components/Tour'
+
+// segue a ordem do dia de jogo: chamar → presença → times → partidas → depois
+const PASSOS_TOUR: PassoTour[] = [
+  {
+    alvo: 'compartilhar',
+    titulo: 'Chame a galera',
+    texto: 'Manda a lista pro grupo do WhatsApp, já com o link pra cada um confirmar presença.',
+  },
+  {
+    alvo: 'presenca',
+    titulo: '1. Presença',
+    texto: 'Quem vai jogar. Passou do limite, a pessoa entra na lista de espera e sobe sozinha quando abrir vaga.',
+  },
+  {
+    alvo: 'times',
+    titulo: '2. Times',
+    texto: 'Sorteie os times com quem confirmou ou monte na mão.',
+  },
+  {
+    alvo: 'partidas',
+    titulo: '3. Partidas',
+    texto: 'Crie a partida e marque o placar ao vivo, ponto a ponto. Todo mundo acompanha pelo celular.',
+  },
+  {
+    alvo: 'estatisticas',
+    titulo: '4. Estatísticas',
+    texto: 'Quem mais pontuou, como pontuou e a classificação do torneio.',
+  },
+  {
+    alvo: 'avaliar',
+    titulo: '5. Avaliar',
+    texto: 'Depois do racha, dê uma nota de 1 a 5 pra quem jogou com você.',
+  },
+]
 
 function resumoConfig(racha: Racha) {
   if (racha.modalidade === 'futebol') {
@@ -143,10 +179,13 @@ export function RachaDetailPage() {
   return (
     <div className="min-h-svh bg-neutral-950 px-4 py-6 text-white">
       <div className="mx-auto max-w-md space-y-6">
-        <header className="space-y-1">
-          <Link to={`/grupos/${grupoId}/rachas`} className="text-sm text-neutral-400 hover:text-neutral-200">
+        <Tour id="racha" passos={PASSOS_TOUR} pronto={!loading && racha !== null} />
+
+        <header className="flex items-center justify-between gap-2">
+          <Link to={`/grupos/${grupoId}/rachas`} className="back-link">
             ← Rachas
           </Link>
+          <AjudaButton tour="racha" />
         </header>
 
         {loading ? (
@@ -155,18 +194,10 @@ export function RachaDetailPage() {
           <p className="text-red-400">{erroFatal ?? 'Racha não encontrado'}</p>
         ) : (
           <>
-            <div className="space-y-2 rounded-lg border border-neutral-800 bg-neutral-900 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h1 className="text-xl font-semibold capitalize">
-                  {racha.modalidade} — {racha.modo === 'torneio' ? 'Torneio' : 'Jogo rápido'}
-                </h1>
-                <button
-                  onClick={handleCompartilhar}
-                  className="shrink-0 rounded-lg border border-neutral-700 px-3 py-1 text-sm text-neutral-300 hover:border-neutral-600"
-                >
-                  {copiado ? 'Copiado!' : 'Compartilhar'}
-                </button>
-              </div>
+            <div className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
+              <h1 className="text-xl font-semibold capitalize">
+                {racha.modalidade} — {racha.modo === 'torneio' ? 'Torneio' : 'Jogo rápido'}
+              </h1>
               {rachaFinalizado(racha) && (
                 <span className="inline-block rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-400">
                   Finalizado
@@ -182,68 +213,70 @@ export function RachaDetailPage() {
               <p className="text-sm text-neutral-300">Times de {racha.tamanho_equipe} jogadores</p>
               <p className="text-sm text-neutral-300">{resumoConfig(racha)}</p>
 
-              {souOrganizador && (
-                <div className="flex gap-3 pt-1">
-                  <Link
-                    to={`/grupos/${grupoId}/rachas/${rachaId}/editar`}
-                    className="text-sm text-neutral-400 hover:text-neutral-200"
-                  >
-                    Editar
-                  </Link>
-                  <button
-                    onClick={handleAlternarFinalizado}
-                    className="text-sm text-neutral-400 hover:text-neutral-200"
-                  >
-                    {racha.finalizado ? 'Reabrir racha' : 'Marcar como finalizado'}
-                  </button>
-                </div>
-              )}
+              <div className="space-y-2 pt-2">
+                <button onClick={handleCompartilhar} data-tour="compartilhar" className="btn btn-primary w-full">
+                  {copiado ? 'Copiado!' : '📣 Compartilhar lista'}
+                </button>
+                {souOrganizador && (
+                  <div className="flex gap-2">
+                    <Link to={`/grupos/${grupoId}/rachas/${rachaId}/editar`} className="btn btn-secondary btn-sm flex-1">
+                      ✏️ Editar
+                    </Link>
+                    <button onClick={handleAlternarFinalizado} className="btn btn-secondary btn-sm flex-1">
+                      {racha.finalizado ? '↺ Reabrir racha' : '✓ Finalizar racha'}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {erro && <p className="text-sm text-red-400">{erro}</p>}
 
             <div className="space-y-2">
-              <Link
+              <NavCard
                 to={`/grupos/${grupoId}/rachas/${rachaId}/presenca`}
-                className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-              >
-                <span className="font-medium">Presença</span>
-                <span className="text-sm text-neutral-500">
-                  {totalConfirmados}
-                  {racha.limite_jogadores && `/${racha.limite_jogadores}`}
-                  {totalEspera > 0 && ` · ${totalEspera} na espera`}
-                </span>
-              </Link>
-
-              <Link
+                tour="presenca"
+                icone="🙋"
+                titulo="Presença"
+                dica="Quem vai jogar"
+                contagem={
+                  <>
+                    {totalConfirmados}
+                    {racha.limite_jogadores && `/${racha.limite_jogadores}`}
+                    {totalEspera > 0 && ` · ${totalEspera} na espera`}
+                  </>
+                }
+              />
+              <NavCard
                 to={`/grupos/${grupoId}/rachas/${rachaId}/times`}
-                className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-              >
-                <span className="font-medium">Times</span>
-                <span className="text-sm text-neutral-500">{totalTimes}</span>
-              </Link>
-
-              <Link
+                tour="times"
+                icone="🎲"
+                titulo="Times"
+                dica="Sorteio e montagem"
+                contagem={totalTimes}
+              />
+              <NavCard
                 to={`/grupos/${grupoId}/rachas/${rachaId}/partidas`}
-                className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-              >
-                <span className="font-medium">Partidas</span>
-                <span className="text-sm text-neutral-500">{totalPartidas}</span>
-              </Link>
-
-              <Link
+                tour="partidas"
+                icone={racha.modalidade === 'volei' ? '🏐' : '⚽'}
+                titulo="Partidas"
+                dica="Placar ao vivo"
+                contagem={totalPartidas}
+              />
+              <NavCard
                 to={`/grupos/${grupoId}/rachas/${rachaId}/estatisticas`}
-                className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-              >
-                <span className="font-medium">Estatísticas</span>
-              </Link>
-
-              <Link
+                tour="estatisticas"
+                icone="📊"
+                titulo="Estatísticas"
+                dica="Números deste racha"
+              />
+              <NavCard
                 to={`/grupos/${grupoId}/rachas/${rachaId}/avaliar`}
-                className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-4 hover:border-neutral-700"
-              >
-                <span className="font-medium">Avaliar jogadores</span>
-              </Link>
+                tour="avaliar"
+                icone="⭐"
+                titulo="Avaliar jogadores"
+                dica="Notas de 1 a 5"
+              />
             </div>
           </>
         )}

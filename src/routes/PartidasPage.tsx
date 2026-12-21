@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useSouOrganizador } from '../lib/useSouOrganizador'
+import { formatarDuracao } from '../lib/tempo'
 import type { ConfigVolei, Partida, SetPartida, Time } from '../lib/types'
 
 export function PartidasPage() {
@@ -86,7 +87,7 @@ export function PartidasPage() {
           <div>
             <Link
               to={`/grupos/${grupoId}/rachas/${rachaId}`}
-              className="text-sm text-neutral-400 hover:text-neutral-200"
+              className="back-link"
             >
               ← Voltar
             </Link>
@@ -95,7 +96,7 @@ export function PartidasPage() {
           {souOrganizador && (
             <Link
               to={`/grupos/${grupoId}/rachas/${rachaId}/partidas/nova`}
-              className="text-sm text-emerald-400 hover:text-emerald-300"
+              className="btn btn-primary btn-sm shrink-0"
             >
               + Nova partida
             </Link>
@@ -123,13 +124,16 @@ export function PartidasPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/grupos/${grupoId}/rachas/${rachaId}/partidas/${partida.id}`}
-                      className="flex flex-1 items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 hover:border-neutral-700"
+                      className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 hover:border-neutral-700"
                     >
-                      <span>
+                      <span className="min-w-0 truncate">
                         {timeA?.nome ?? '?'} x {timeB?.nome ?? '?'}
                       </span>
-                      <span className="text-neutral-400">
+                      <span className="shrink-0 text-neutral-400 tabular-nums">
                         {placarA} - {placarB}
+                        {partida.status === 'finalizada' && partida.cronometro_segundos > 0 && (
+                          <span className="ml-2 text-xs text-neutral-500">⏱ {formatarDuracao(partida.cronometro_segundos)}</span>
+                        )}
                         {partida.status === 'em_andamento' && (
                           <span className="ml-2 text-xs text-emerald-400">ao vivo</span>
                         )}
@@ -142,8 +146,8 @@ export function PartidasPage() {
                         title="Apagar partida"
                         className={
                           confirmandoId === partida.id
-                            ? 'shrink-0 rounded-lg border border-red-500 bg-red-950/60 px-3 py-3 text-xs text-red-300'
-                            : 'shrink-0 rounded-lg border border-neutral-800 px-3 py-3 text-neutral-500 hover:border-red-900 hover:text-red-400'
+                            ? 'shrink-0 min-h-14 rounded-xl border border-red-500 bg-red-950/60 px-3 text-sm text-red-300'
+                            : 'shrink-0 min-h-14 min-w-14 rounded-xl border border-neutral-800 px-3 text-neutral-500 hover:border-red-900 hover:text-red-400'
                         }
                       >
                         {confirmandoId === partida.id ? 'Confirmar?' : '🗑'}

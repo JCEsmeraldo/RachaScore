@@ -137,24 +137,22 @@ export function PresencaPage() {
         <header>
           <Link
             to={`/grupos/${grupoId}/rachas/${rachaId}`}
-            className="text-sm text-neutral-400 hover:text-neutral-200"
+            className="back-link"
           >
             ← Voltar
           </Link>
-          <h1 className="text-xl font-semibold">
-            Presença — {confirmados.length} confirmado{confirmados.length === 1 ? '' : 's'}
+          <h1 className="text-2xl font-semibold">Presença</h1>
+          <p className="text-neutral-400">
+            {confirmados.length} confirmado{confirmados.length === 1 ? '' : 's'}
             {espera.length > 0 && ` · ${espera.length} na espera`}
-          </h1>
+          </p>
         </header>
 
         {mostrarCompartilhar && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/5 px-4 py-3">
-            <p className="text-sm text-emerald-400">Presença confirmada! Atualiza a lista no grupo do WhatsApp?</p>
-            <button
-              onClick={handleCompartilharLista}
-              className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-sm font-medium text-neutral-950"
-            >
-              {copiado ? 'Copiado!' : 'Compartilhar'}
+          <div className="space-y-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-4">
+            <p className="text-emerald-400">Presença confirmada! Atualiza a lista no grupo do WhatsApp?</p>
+            <button onClick={handleCompartilharLista} className="btn btn-primary w-full">
+              {copiado ? 'Copiado!' : '📣 Compartilhar lista'}
             </button>
           </div>
         )}
@@ -168,23 +166,29 @@ export function PresencaPage() {
             {presencas.map((p) => {
               const podeMexer = souOrganizador || p.jogadores?.user_id === session?.user.id
               const querJogar = p.status !== 'ausente'
+              const souEu = p.jogadores?.user_id === session?.user.id
 
               return (
                 <li
                   key={p.jogador_id}
-                  className="flex items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-2"
+                  className={`flex min-h-16 items-center justify-between gap-3 rounded-2xl border bg-neutral-900 py-2 pr-2 pl-4 ${
+                    souEu ? 'border-emerald-500/40' : 'border-neutral-800'
+                  }`}
                 >
-                  <span>{p.jogadores?.nome ?? '(sem nome)'}</span>
+                  <span className="min-w-0 truncate">
+                    {p.jogadores?.nome ?? '(sem nome)'}
+                    {souEu && <span className="ml-2 text-sm text-emerald-400">você</span>}
+                  </span>
                   <button
                     type="button"
                     disabled={!podeMexer}
                     onClick={() => handleAlternarPresenca(p.jogador_id, !querJogar)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition disabled:opacity-40 ${
+                    className={`chip min-w-32 shrink-0 disabled:opacity-40 ${
                       p.status === 'confirmado'
                         ? 'bg-emerald-500/15 text-emerald-400'
                         : p.status === 'espera'
                           ? 'bg-amber-500/15 text-amber-400'
-                          : 'bg-neutral-800 text-neutral-400'
+                          : 'border border-emerald-500/60 bg-transparent text-emerald-300'
                     }`}
                   >
                     {p.status === 'confirmado'

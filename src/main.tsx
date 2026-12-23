@@ -4,12 +4,14 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './lib/AuthContext'
+import { UpdatePrompt } from './components/UpdatePrompt'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AuthProvider>
         <App />
+        <UpdatePrompt />
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

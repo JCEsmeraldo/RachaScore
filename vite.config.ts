@@ -17,9 +17,9 @@ export default defineConfig(({ command }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        // autoUpdate: ativa a versão nova sozinho em background (sem prompt),
-        // evita usuário ficar preso numa build velha do service worker
-        registerType: 'autoUpdate',
+        // prompt: versão nova fica esperando e o app mostra "Nova versão disponível"
+        // (UpdatePrompt) — não recarrega sozinho no meio de uma partida
+        registerType: 'prompt',
         base,
         manifest: {
           id: base,
@@ -39,6 +39,9 @@ export default defineConfig(({ command }) => {
           ],
         },
         workbox: {
+          // assume a página já na 1ª visita: sem isso a versão nova não controla essa página
+          // e o "Atualizar" (UpdatePrompt) não recarrega
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         },
       }),

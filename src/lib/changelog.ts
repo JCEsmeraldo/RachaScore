@@ -13,6 +13,16 @@ export const APP_VERSION = __APP_VERSION__
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.10.0',
+    date: '2026-12-23',
+    items: [
+      {
+        kind: 'new',
+        text: 'Aviso de versão nova: quando sai uma atualização, o app mostra "Nova versão disponível" e você atualiza com um toque, na hora que quiser. Ele confere ao abrir, ao voltar pro app e ao trocar de tela.',
+      },
+    ],
+  },
+  {
     version: '1.9.0',
     date: '2026-12-21',
     items: [

@@ -48,6 +48,8 @@ create table rachas (
   -- config flexível por modalidade:
   -- futebol: {"minutos": 10, "gols": 5} — ao menos um; com os dois, vale o que bater primeiro
   -- volei:   {"num_sets": 3, "pontos_set": 25}
+  --          + "super6" opcional (racha de 6 com duplas trocando, ver src/lib/super6.ts):
+  --            {"letras": [6 jogador_id de A a F], "depois_de": created_at|null, "encerrado"?: bool, "ate"?: created_at}
   config jsonb not null default '{}',
   data_hora timestamptz not null,
   local text,

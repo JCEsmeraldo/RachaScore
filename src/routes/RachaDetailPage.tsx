@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { compartilhar, gerarTextoCompartilhar } from '../lib/compartilhar'
 import { rachaFinalizado } from '../lib/racha'
+import { configSuper6, podeOferecerSuper6 } from '../lib/super6'
 import { useSouOrganizador } from '../lib/useSouOrganizador'
 import type { ConfigFutebol, ConfigVolei, PresencaComJogador, Racha } from '../lib/types'
 import { NavCard } from '../components/NavCard'
@@ -24,6 +25,11 @@ const PASSOS_TOUR: PassoTour[] = [
     alvo: 'times',
     titulo: '2. Times',
     texto: 'Sorteie os times com quem confirmou ou monte na mão.',
+  },
+  {
+    alvo: 'super6',
+    titulo: 'Super 6',
+    texto: 'Com 6 no vôlei, as duplas trocam a cada rodada e a vitória conta pra cada pessoa. O app monta as duplas e a ordem dos jogos.',
   },
   {
     alvo: 'partidas',
@@ -255,6 +261,21 @@ export function RachaDetailPage() {
                 dica="Sorteio e montagem"
                 contagem={totalTimes}
               />
+              {(podeOferecerSuper6(racha, totalConfirmados) || configSuper6(racha)) && (
+                <NavCard
+                  to={`/grupos/${grupoId}/rachas/${rachaId}/super6`}
+                  tour="super6"
+                  icone="🔄"
+                  titulo="Super 6"
+                  dica={
+                    !configSuper6(racha)
+                      ? 'Duplas trocam a cada rodada'
+                      : configSuper6(racha)!.encerrado
+                        ? 'Encerrado · classificação'
+                        : 'Em andamento · próximo jogo'
+                  }
+                />
+              )}
               <NavCard
                 to={`/grupos/${grupoId}/rachas/${rachaId}/partidas`}
                 tour="partidas"

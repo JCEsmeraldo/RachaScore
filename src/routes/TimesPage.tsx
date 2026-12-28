@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useSouOrganizador } from '../lib/useSouOrganizador'
 import { sortearTimes } from '../lib/sortearTimes'
+import { configSuper6, podeOferecerSuper6 } from '../lib/super6'
 import type { PresencaComJogador, Racha, Time } from '../lib/types'
 
 export function TimesPage() {
@@ -177,6 +178,26 @@ export function TimesPage() {
         </header>
 
         {erro && <p className="text-sm text-red-400">{erro}</p>}
+
+        {racha && !loading && (podeOferecerSuper6(racha, presencas.length) || configSuper6(racha)) && (
+          <div className="space-y-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+            {configSuper6(racha) ? (
+              <p className="text-sm text-neutral-300">
+                Este racha tem Super 6: as duplas de cada rodada saem da tela do Super 6.
+              </p>
+            ) : (
+              <>
+                <p className="font-medium">6 confirmados no vôlei</p>
+                <p className="text-sm text-neutral-300">
+                  Dá pra jogar Super 6: as duplas trocam a cada rodada e a vitória conta pra cada pessoa.
+                </p>
+              </>
+            )}
+            <Link to={`/grupos/${grupoId}/rachas/${rachaId}/super6`} className="btn btn-secondary btn-sm w-full">
+              {configSuper6(racha) ? 'Abrir Super 6' : 'Ver Super 6'}
+            </Link>
+          </div>
+        )}
 
         {loading ? (
           <p className="text-neutral-400">Carregando...</p>

@@ -19,6 +19,7 @@ App pra organizar rachas(peladas) de futebol e vôlei de um grupo fixo de amigos
 - Cronômetro (futebol e vôlei) persistido no banco, sincronizado ao vivo, que começa no primeiro ponto e guarda a duração de cada partida
 - Tutorial guiado nas telas principais (início, grupo, racha e placar)
 - Sorteio de times preservando histórico de partidas já jogadas
+- **Super 6** (vôlei com 6 pessoas, Jogo rápido): duplas trocando a cada rodada, ordem dos jogos e classificação individual montadas pelo app
 - Estatísticas por racha, por grupo e por jogador
 - Avaliação de jogadores (nota 1-5 por racha, média por modalidade)
 - Compartilhamento da lista de presença pro WhatsApp
@@ -43,3 +44,5 @@ Banco: rode [supabase/schema.sql](supabase/schema.sql) e depois [supabase/polici
 - `npm run build` — type-check (`tsc -b`) + build de produção
 - `npm run lint` — ESLint
 - `npm run preview` — preview do build de produção
+- `npm test` — testes unitários (Vitest)
+- `npm run test:e2e` — e2e no tamanho de celular (Playwright) contra um Supabase local em Docker; ver [e2e/README.md](e2e/README.md)

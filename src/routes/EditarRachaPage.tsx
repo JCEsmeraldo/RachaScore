@@ -89,7 +89,8 @@ export function EditarRachaPage() {
             ...(usarTempo ? { minutos } : {}),
             ...(usarGols ? { gols } : {}),
           }
-        : { num_sets: numSets, pontos_set: pontosSet }
+        : // preserva o resto do config (ex.: super6, que não é editado aqui)
+          { ...(racha.config as ConfigVolei), num_sets: numSets, pontos_set: pontosSet }
 
     const { error } = await supabase
       .from('rachas')

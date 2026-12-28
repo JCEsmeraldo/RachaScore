@@ -30,6 +30,16 @@ export type ConfigFutebol = {
 export type ConfigVolei = {
   num_sets: number
   pontos_set: number
+  super6?: ConfigSuper6
+}
+
+// Super 6 (vôlei, 6 pessoas, duplas trocando a cada rodada — ver lib/super6.ts).
+// Fica dentro de rachas.config; rodadas e classificação são derivadas das partidas.
+export type ConfigSuper6 = {
+  letras: string[] // jogador_id de cada letra, de A a F (sorteio)
+  depois_de: string | null // created_at da última partida do racha antes de começar (null = nenhuma)
+  encerrado?: boolean
+  ate?: string | null // ao encerrar: created_at da última partida que conta
 }
 
 export type Racha = {

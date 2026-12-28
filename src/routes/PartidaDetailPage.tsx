@@ -6,6 +6,7 @@ import { TIPOS_ERRO, montarTabelaMotivos } from '../lib/estatisticas'
 import { TabelaMotivos } from '../components/TabelaMotivos'
 import { AjudaButton, Tour, type PassoTour } from '../components/Tour'
 import { abreviarNome } from '../lib/nomeTime'
+import { configSuper6 } from '../lib/super6'
 import type {
   Cartao,
   ConfigFutebol,
@@ -793,6 +794,12 @@ export function PartidaDetailPage() {
             </div>
           </div>
         </div>
+
+        {finalizada && configSuper6(racha) && (
+          <Link to={`/grupos/${grupoId}/rachas/${rachaId}/super6`} className="btn btn-primary w-full">
+            Voltar ao Super 6
+          </Link>
+        )}
 
         {souOrganizador && !finalizada && placarA + placarB > 0 && (
           <button

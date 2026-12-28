@@ -13,6 +13,16 @@ export const APP_VERSION = __APP_VERSION__
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.11.0',
+    date: '2026-12-28',
+    items: [
+      {
+        kind: 'new',
+        text: 'Super 6: racha de vôlei com 6 pessoas no Jogo rápido ganha um modo em que as duplas trocam a cada rodada. O app sorteia as letras, monta as duplas, mostra a ordem dos 3 jogos de cada rodada e sugere a rodada seguinte, com quem descansou entrando jogando. A vitória vale 1 ponto pra cada jogador e a classificação individual atualiza a cada jogo.',
+      },
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-23',
     items: [

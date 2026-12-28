@@ -10,6 +10,7 @@ import { EditarRachaPage } from './routes/EditarRachaPage'
 import { RachaDetailPage } from './routes/RachaDetailPage'
 import { PresencaPage } from './routes/PresencaPage'
 import { TimesPage } from './routes/TimesPage'
+import { Super6Page } from './routes/Super6Page'
 import { PartidasPage } from './routes/PartidasPage'
 import { CriarPartidaPage } from './routes/CriarPartidaPage'
 import { PartidaDetailPage } from './routes/PartidaDetailPage'
@@ -42,6 +43,7 @@ function App() {
         <Route path="/grupos/:grupoId/rachas/:rachaId/editar" element={<EditarRachaPage />} />
         <Route path="/grupos/:grupoId/rachas/:rachaId/presenca" element={<PresencaPage />} />
         <Route path="/grupos/:grupoId/rachas/:rachaId/times" element={<TimesPage />} />
+        <Route path="/grupos/:grupoId/rachas/:rachaId/super6" element={<Super6Page />} />
         <Route path="/grupos/:grupoId/rachas/:rachaId/partidas" element={<PartidasPage />} />
         <Route path="/grupos/:grupoId/rachas/:rachaId/avaliar" element={<AvaliarPage />} />
         <Route path="/grupos/:grupoId/rachas/:rachaId/partidas/nova" element={<CriarPartidaPage />} />

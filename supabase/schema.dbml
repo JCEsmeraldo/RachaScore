@@ -41,7 +41,7 @@ Table rachas {
   modalidade modalidade_enum [not null]
   modo modo_enum [not null]
   tamanho_equipe int [not null]
-  config jsonb [not null, default: `'{}'`, note: 'regras de fim de partida, específicas por modalidade']
+  config jsonb [not null, default: `'{}'`, note: 'regras de fim de partida, específicas por modalidade; vôlei pode ter super6 (sorteio das letras A–F do Super 6)']
   data_hora timestamptz [not null]
   local text
   limite_jogadores int [note: 'null = sem limite; acima disso, presença entra em lista de espera']

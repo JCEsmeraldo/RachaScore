@@ -32,12 +32,13 @@ type EventoSumula = {
   assistente: { nome: string } | null
 }
 
+// mesma ordem do painel de erro (TIPOS_ERRO): Saque primeiro, ataques, Outro por último
 const MOTIVOS: { valor: MotivoPonto; label: string }[] = [
+  { valor: 'saque', label: 'Saque' },
   { valor: 'pinga', label: 'Pinga' },
   { valor: 'lob', label: 'Lob' },
   { valor: 'corte', label: 'Corte' },
   { valor: 'bloqueio', label: 'Bloqueio' },
-  { valor: 'saque', label: 'Saque' },
   { valor: 'outro', label: 'Outro' },
 ]
 

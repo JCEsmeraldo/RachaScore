@@ -13,6 +13,16 @@ export const APP_VERSION = __APP_VERSION__
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.11.1',
+    date: '2026-12-29',
+    items: [
+      {
+        kind: 'improved',
+        text: 'Botões de ponto e de erro do vôlei na mesma ordem: "Saque" agora é o primeiro e "Outro" o último nos dois.',
+      },
+    ],
+  },
+  {
     version: '1.11.0',
     date: '2026-12-28',
     items: [
